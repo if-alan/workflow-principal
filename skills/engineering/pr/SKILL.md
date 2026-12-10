@@ -34,7 +34,7 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. If `{docs_dir}` exists (`project-docs-dir.sh --read`), use the user's domain language from `{docs_dir}/PRODUCT.md` (`## Glossary`).
+Skip all preambles and keep prose brief. If `{docs_dir}` exists (`../project-docs/scripts/project-docs-dir.sh --read` or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --read`), use the user's domain language from `{docs_dir}/PRODUCT.md` (`## Glossary`).
 
 ### Summary
 

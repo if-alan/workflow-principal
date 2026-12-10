@@ -27,9 +27,9 @@ Where it is confusable with siblings:
 
 ## Prerequisites
 
-None to run it. If `{docs_dir}/PRODUCT.md` (`## Glossary`) or ADRs in `{docs_dir}/MEMORIES.md` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
+None to run it. If `{docs_dir}/PRODUCT.md` (`## Glossary`) or confirmed decisions in `{docs_dir}/MEMORIES.md` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
 
-It writes in two places. The report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. During the grilling loop it adds or sharpens terms in `{docs_dir}/PRODUCT.md` (`## Glossary`), and creates that file if it does not exist. It also offers to record a rejected candidate as an ADR, so a future run does not suggest it again.
+It writes in two places. The report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. During the grilling loop it adds or sharpens terms in `{docs_dir}/PRODUCT.md` (`## Glossary`), and creates that file if it does not exist. It also offers to record a rejected candidate as a `confirmed` `M-NNN` decision in `{docs_dir}/MEMORIES.md`, so a future run does not suggest it again.
 
 ## Depth, and the report that hunts for it
 
@@ -100,7 +100,7 @@ The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` wi
 - No code changed during the run. The only new file is the HTML report in your temp directory.
 - It stops after the report and asks which candidate you want. It does not continue on its own.
 - Each card explains the payoff as locality or leverage, and says which tests get simpler, not just "this is cleaner."
-- When you reject a candidate for a lasting reason, it offers to record an ADR, so the next run does not suggest it again.
+- When you reject a candidate for a lasting reason, it offers to record a `confirmed` `M-NNN` decision in `{docs_dir}/MEMORIES.md`, so the next run does not suggest it again.
 
 ## Where it fits
 
@@ -108,6 +108,6 @@ The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` wi
 
 - [codebase-design](https://aihero.dev/skills-codebase-design) owns the depth-and-seam vocabulary that every candidate uses.
 - [grilling](https://aihero.dev/skills-grilling) walks the decision tree after you choose a candidate.
-- [domain-modeling](https://aihero.dev/skills-domain-modeling) keeps `{docs_dir}/PRODUCT.md` (`## Glossary`) and the ADRs current as you make the decision.
+- [domain-modeling](https://aihero.dev/skills-domain-modeling) keeps `{docs_dir}/PRODUCT.md` (`## Glossary`) and `{docs_dir}/MEMORIES.md` current as you make the decision.
 
 Its output is an idea, which goes back into the main build flow at [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [to-spec](https://aihero.dev/skills-to-spec). Its counterpart at the end of the main flow is [retro](https://aihero.dev/skills-retro). This skill improves the code the agent works in, and `retro` improves the environment around it (checks, standards, steering files) after a build. For which skill fits a situation, [ask-workflow](https://aihero.dev/skills-ask-workflow) is the router over the whole set.

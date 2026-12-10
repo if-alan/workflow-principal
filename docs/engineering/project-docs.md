@@ -7,7 +7,7 @@ It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`)
 ## When to reach for it
 
 - **Invocation mode.** Type `/project-docs`, or the agent reaches for it automatically when authoring, updating, scoping, or merging project documentation.
-- **Trigger boundary.** Reach for this when onboarding to a codebase, documenting a feature or module (`--scope <unit-or-slug>`), or merging branch docs (`--merge <branch>`). For interactive domain terminology sharpening during design, use `grill-with-docs` or `domain-modeling`.
+- **Trigger boundary.** Reach for this when onboarding to a codebase, documenting a feature or module (`--scope <unit-or-slug>`), or merging branch docs (`--merge <branch>`). For interactive domain terminology sharpening during design, use [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [domain-modeling](https://aihero.dev/skills-domain-modeling).
 
 ## Prerequisites
 
@@ -29,15 +29,15 @@ Each project gets one bare git repo under `<docs-root>/<project_key>/` with one 
 
 ## Common questions
 
-**Where do `{docs_dir}/PRODUCT.md` (`## Glossary`) and ADRs go?**
+**Where do the domain glossary and architectural decisions go?**
 Domain terms live in `## Glossary` inside `{docs_dir}/PRODUCT.md` (or `{docs_dir}/units/<unit>/FEATURE.md` for multi-context repos). Hard-to-reverse decisions live as `confirmed` `M-NNN` rows in `{docs_dir}/MEMORIES.md`.
 
 ## It's working if
 
-- Your target code repository stays completely free of agent-generated docs, `{docs_dir}/specs/`, and `docs/agents/`.
+- Your target code repository stays completely free of agent-generated docs, `GLOSSARY.md`, `docs/adr/`, `.scratch/`, and `docs/agents/`.
 - `co-owned` files are never overwritten without showing a diff and getting approval.
 - Every business rule in `PRODUCT.md` or `FEATURE.md` carries a `file:line` citation or `[inferred]` marker.
 
 ## Where it fits
 
-`project-docs` is the **documentation foundation** under the engineering workflow. Run it unscoped for the project map, with `--scope <unit>` for feature-scale `FEATURE.md`, or with `--merge <branch>` when landing a branch. When you are unsure which skill fits, `ask-workflow` routes you.
+`project-docs` is the **documentation foundation** under the engineering workflow. Run it unscoped for the project map, with `--scope <unit>` for feature-scale `FEATURE.md`, or with `--merge <branch>` when landing a branch. When you are unsure which skill fits, [ask-workflow](https://aihero.dev/skills-ask-workflow) routes you.

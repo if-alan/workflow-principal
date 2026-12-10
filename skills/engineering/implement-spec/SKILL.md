@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-The issue tracker should have been provided to you in `{docs_dir}/agents/issue-tracker.md` (resolve `{docs_dir}` via `project-docs-dir.sh --read`). If not, tell the user to run `/setup-project`.
+The issue tracker should have been provided to you in `{docs_dir}/agents/issue-tracker.md` (resolve `{docs_dir}` via `../project-docs/scripts/project-docs-dir.sh --read` or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --read`). If not, tell the user to run `/setup-project`.
 
 The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
 
@@ -22,7 +22,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 1. Read the spec and tickets to understand the task graph.
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
+2. (optional) Use an **exploration subagent** (started with a fresh context window) to conduct any exploration required by the tickets: relevant codebase files or external documentation. Ensure the exploration subagent can save files; it should save its markdown notes in `{docs_dir}/research/` outside the code repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
 3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
 

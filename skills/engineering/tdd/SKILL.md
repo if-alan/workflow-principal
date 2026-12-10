@@ -7,7 +7,7 @@ description: Test-driven development. Use when the user wants to build features 
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
-When exploring the codebase, resolve `{docs_dir}` via `project-docs-dir.sh --read` (proceed silently if unconfigured or `no-repo`) and read `{docs_dir}/PRODUCT.md` (`## Glossary`), relevant unit `FEATURE.md`, `MEMORIES.md`, and `TECH.md` (`## Project rules`) so test names and interface vocabulary match the project's domain language and confirmed decisions.
+When exploring the codebase, resolve `{docs_dir}` via `../project-docs/scripts/project-docs-dir.sh --read` (or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --read`; proceed silently if unconfigured or `no-repo`) and read `{docs_dir}/PRODUCT.md` (`## Glossary`), relevant unit `FEATURE.md`, `MEMORIES.md`, and `TECH.md` (`## Project rules`) so test names and interface vocabulary match the project's domain language and confirmed decisions.
 
 ## What a good test is
 

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Resolve `{docs_dir}` via `project-docs-dir.sh --read`. The issue tracker and triage label vocabulary should be in `{docs_dir}/agents/issue-tracker.md` and `{docs_dir}/agents/triage-labels.md`. If not, tell the user to run `/setup-project`.
+Resolve `{docs_dir}` via `../project-docs/scripts/project-docs-dir.sh --read` (or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --read`). The issue tracker and triage label vocabulary should be in `{docs_dir}/agents/issue-tracker.md` and `{docs_dir}/agents/triage-labels.md`. If not, tell the user to run `/setup-project`.
 
 ## Process
 
@@ -16,7 +16,7 @@ Resolve `{docs_dir}` via `project-docs-dir.sh --read`. The issue tracker and tri
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label (no need for additional triage). When using the local markdown tracker, run `project-docs-dir.sh --write`, save to `{docs_dir}/specs/<feature-slug>/spec.md`, and commit `{docs_dir}` once at the end (`docs: <YYYY-MM-DD>`, pushing only if `origin` exists and `PROJECT_DOCS_AUTO_PUBLISH != 0`).
+3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label (no need for additional triage). When using the local markdown tracker, run `../project-docs/scripts/project-docs-dir.sh --write` (or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --write`), save to `{docs_dir}/specs/<feature-slug>/spec.md`, and commit `{docs_dir}` once at the end (`docs: <YYYY-MM-DD>`, pushing only if `origin` exists and `PROJECT_DOCS_AUTO_PUBLISH != 0`).
 
 <spec-template>
 

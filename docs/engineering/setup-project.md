@@ -1,10 +1,10 @@
 ## What it does
 
-`setup-project` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+`setup-project` answers three questions about one repo: where `{docs_dir}` lives on this machine, where issues live, and what the triage labels are called. It records the answers as markdown files under `{docs_dir}/agents/` outside the target code repository.
 
-Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
+Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `{docs_dir}/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
-It is a prompt-driven skill, not a deterministic script. It reads your `git remote`, `CLAUDE.md` and `{docs_dir}/PRODUCT.md` (`## Glossary`), proposes what it found, and waits for you to confirm before it writes anything.
+It is a prompt-driven skill, not a deterministic script. It resolves `{docs_dir}` via `project-docs-dir.sh`, reads your `git remote`, checks `{docs_dir}/agents/` (and offers to migrate any legacy in-repo `GLOSSARY.md`, `docs/agents/*`, or `.scratch/*`), proposes what it found, and waits for you to confirm before it writes anything. It never creates or edits `CLAUDE.md` or `AGENTS.md` in the target repo.
 
 ## When to reach for it
 
@@ -14,16 +14,14 @@ Reach for it once per repo, before the first use of any other engineering skill.
 
 ## Prerequisites
 
-It writes into the repo you run it in:
+It writes into `{docs_dir}` outside the target code repo:
 
 | It writes | Where |
 | --- | --- |
-| `issue-tracker.md` | `docs/agents/` |
-| `domain.md` | `docs/agents/` |
-| `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
-| An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
+| `issue-tracker.md` | `{docs_dir}/agents/` |
+| `triage-labels.md` | `{docs_dir}/agents/`, only when the `triage` skill is installed |
 
-You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
+Everything is committed to `{docs_dir}` (never into the target code repository). There is no user-level tracker config; every project gets its own `{docs_dir}/agents/` worktree.
 
 ## The three decisions
 
@@ -33,7 +31,6 @@ It starts each section with the recommended answer, and skips any question its e
 | --- | --- | --- |
 | **Issue tracker** | the one matching your `git remote` | always, because this is the one real choice |
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
-| **Domain docs** | single-context: one `{docs_dir}/PRODUCT.md` (`## Glossary`) plus `{docs_dir}/MEMORIES.md` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
 
 The tracker options:
 
@@ -41,12 +38,12 @@ The tracker options:
 | --- | --- | --- |
 | **GitHub** | the repo's GitHub Issues | the `gh` CLI |
 | **GitLab** | the repo's GitLab Issues | the `glab` CLI |
-| **Local markdown** | files under `{docs_dir}/specs/<feature>/` in this repo | nothing, not even a remote |
+| **Local markdown** | files under `{docs_dir}/specs/<feature>/` | nothing, not even a remote |
 | **Other** | wherever you say | one paragraph from you describing the workflow |
 
 The first three ship as templates in the skill and work out of the box. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
 
-"Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
+"Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `{docs_dir}/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 
 ## Common questions
 
@@ -56,7 +53,7 @@ No. GitHub, GitLab and local markdown under `{docs_dir}/specs/` all ship as read
 
 **Do I need to re-run it after updating the skills?**
 
-The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
+The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `{docs_dir}/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
 
 **It wrote to `CLAUDE.md`, but I'm on Codex.**
 
@@ -83,8 +80,8 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 ## It's working if
 
-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
-- An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
+- `{docs_dir}/agents/issue-tracker.md` exists, plus `triage-labels.md` if `triage` is installed.
+- Your target code repo stays clean (`CLAUDE.md` and `AGENTS.md` are untouched).
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.

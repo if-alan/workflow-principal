@@ -131,7 +131,7 @@ Scan for existing documentation sources in this order, including `{docs_dir}/**/
 | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/**/*.{md,mdc}`, `.claude/rules/**/*.md`, `.github/copilot-instructions.md` | Authoritative repo rules |
 | `{docs_dir}/**/*.md` | External agent docs for this branch (ignore `{docs_dir}/agents/**`, `{docs_dir}/specs/**`, and `{docs_dir}/research/**`, which belong to sibling `workflow-principal` skills) |
 | `docs/**/*.md`, `README.md`, `adr/**/*.md`, `decisions/**/*.md` | Human-authored team docs (read-only input; stay in repo) |
-| `GLOSSARY.md`, `GLOSSARY-MAP.md`, `CONTEXT.md`, `CONTEXT-MAP.md`, or repo files whose frontmatter `updated-by` contains `/project-docs` or `/rn-` | Legacy agent docs left inside the repo (`MIGRATE`: fold glossary terms into `{docs_dir}/PRODUCT.md` or unit `FEATURE.md` `## Glossary` and ask before deleting from the repo) |
+| `GLOSSARY.md`, `GLOSSARY-MAP.md`, `CONTEXT.md`, `CONTEXT-MAP.md`, `docs/agents/*`, `.scratch/**`, or repo files whose frontmatter `updated-by` contains `/project-docs` or `/rn-` | Legacy agent docs left inside the repo (`MIGRATE`: fold glossary terms into `{docs_dir}/PRODUCT.md` or unit `FEATURE.md` `## Glossary`, move `docs/agents/{issue-tracker,triage-labels}.md` to `{docs_dir}/agents/` and `.scratch/**` to `{docs_dir}/specs/`, and ask before deleting from the repo) |
 
 Classify each hit:
 - **ADOPT**: already covers what is needed; reference, do not duplicate.
@@ -200,14 +200,14 @@ updated-by: /project-docs
 
 Do **not** write or regenerate `{docs_dir}/STRUCTURE.md` or `{docs_dir}/TECH.md`.
 
-- **`FEATURE.md`** (`unit_feature_md`, `co-owned`): merge analyzer YAML (or greenfield answers) into `templates/FEATURE.md`, preserving existing human-curated `## Glossary` definitions. If `expand_flow` is set, write a full block for that flow even if `indexed-only`.
+- **`FEATURE.md`** (`unit_feature_md`, `co-owned`): merge analyzer YAML (or greenfield answers) into `templates/FEATURE.md`, merging `glossary_terms` into `## Glossary` while preserving existing human-curated definitions and `_Avoid_` lists (or writing `_None yet._` if none exist; never leave raw `{{TERM}}` placeholders). If `expand_flow` is set, write a full block for that flow even if `indexed-only`.
 - **`PRODUCT.md`** (`co-owned`): if `{docs_dir}/PRODUCT.md` exists, propose an index-only patch (set Status to `documented-at <relative-path>` for each flow in the unit, adding missing rows). Do **not** add `## Flow:` blocks or rewrite overview/mermaid/open questions.
 - **`TECH_DEBT.md`** (`agent-owned`, project ledger): if analyzer YAML has any `tech_debt` items, merge into `{docs_dir}/TECH_DEBT.md` (create from template if missing). Never write `TECH_DEBT.md` into the unit folder.
 - **`MEMORIES.md` (unit, `agent-owned`)**: propose each `inferred_memories` item to the user (`Confirm? (yes / no / adjust)`). Write confirmed/inferred rows to `unit_memories_md`, preserving existing `confirmed` entries. Do not create the file if nothing was confirmed and it does not exist.
 
 ### 6b: Full project (`scoped = false`)
 
-- **`PRODUCT.md`** (`co-owned`): merge flow YAML from all analyzers into `templates/PRODUCT.md` (domain overview, `## Glossary` preserving existing curated definitions, flow index, system-level mermaid, per-flow blocks up to <=15, consolidated open questions). Scan `{docs_dir}/**/FEATURE.md` first: if a `FEATURE.md` already covers a flow, set index status to `documented-at <path>` and do **not** duplicate the flow block. If `expand_flow` is set and already `documented-at <path>`, tell the user to use `--scope` on that unit instead. Never auto-create `FEATURE.md` files in full mode.
+- **`PRODUCT.md`** (`co-owned`): merge flow YAML from all analyzers into `templates/PRODUCT.md` (domain overview, `## Glossary` merging `glossary_terms` while preserving existing curated definitions and `_Avoid_` lists or writing `_None yet._` if none exist, flow index, system-level mermaid, per-flow blocks up to <=15, consolidated open questions). Scan `{docs_dir}/**/FEATURE.md` first: if a `FEATURE.md` already covers a flow, set index status to `documented-at <path>` and do **not** duplicate the flow block. If `expand_flow` is set and already `documented-at <path>`, tell the user to use `--scope` on that unit instead. Never auto-create `FEATURE.md` files in full mode.
 - **`STRUCTURE.md`** (`co-owned`): merge module shape YAML into `templates/STRUCTURE.md`. Do not duplicate `PRODUCT.md` domain text.
 - **`TECH.md`** (`co-owned`, `<!-- BEGIN STACK -->`..`<!-- END STACK -->` `agent-owned`): write project-rule overrides only (or `None: repo defaults apply.`). Populate the Stack section from `detected_stack` and manifests.
 - **`TECH_DEBT.md`** (`agent-owned`): if analyzer YAML has `tech_debt` items, create from template if missing and merge. Assign `TD-NNNN` IDs per branch and sort by priority descending (`high`, `medium`, `low`). Do not create if empty.

@@ -21,13 +21,13 @@ You must supply the fixed point. If you do not, the skill asks for one rather th
 
 ## Prerequisites
 
-The Standards axis needs nothing. It reads whatever the repo documents (`{docs_dir}/TECH.md`, `CONTRIBUTING.md`, and the like) and falls back on a built-in baseline when the repo documents nothing.
+The Standards axis needs nothing. It reads `{docs_dir}/TECH.md` (`## Project rules`), `{docs_dir}/STRUCTURE.md` (`## Dependency rules`), `{docs_dir}/MEMORIES.md`, and authoritative target-repo files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), falling back on a built-in baseline when nothing is documented.
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`, a GitLab `!67`), fetched through the tracker doc.
 2. A path you pass in as an argument.
-3. A spec file under `docs/`, `specs/`, or `{docs_dir}/specs/` matching the branch or feature name.
+3. A spec file under `{docs_dir}/specs/<slug>/spec.md`, or a fallback spec under `docs/`, `specs/` matching the branch or feature name.
 4. Asking you.
 
 Step 1 depends on the tracker doc, which [setup-project](https://aihero.dev/skills-setup-project) writes. Without it the axis still works if you hand it a path. With no spec at all, the skill skips the Spec sub-agent and the report says "no spec available" rather than inventing requirements.
@@ -51,7 +51,7 @@ The **smell baseline** sits under the repo's standards. It is twelve code smells
 
 This is the most reported problem with the skill, and it is not fixed. Claude Code ships its own `/code-review`, which does something different: it hunts bugs in the diff, where this one checks spec compliance and repo standards. When you install this library, one of them wins, and which one depends on how you installed:
 
-- **Plugin marketplace.** Every skill gets a `mattpocock-skills:` prefix, and the built-in becomes hard to reach at the unqualified name.
+- **Plugin marketplace.** Every skill gets a `workflow-principal:` prefix, and the built-in becomes hard to reach at the unqualified name.
 - **Plain skills install.** The local file wins, and this skill shadows the built-in.
 
 The recommended answer is to turn off Claude Code's built-in skills: set `"disableBundledSkills": true` in `~/.claude/settings.json`. That saves a lot of [context](https://www.aihero.dev/ai-coding-dictionary/context), the collision stops mattering, and skills that call `code-review` by name ([implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec)) reach this one. The shadowing itself is arguably a Claude Code [harness](https://www.aihero.dev/ai-coding-dictionary/harness) bug (a skill author should be free to name a skill anything), so the other answer is to rename the local copy. `npx skills update` undoes an edit to the frontmatter or a renamed directory. The durable workaround users report is to fork the skill to a new name and drop `code-review` from the managed set. Keep a note of the commit you forked from so you can re-sync by hand.

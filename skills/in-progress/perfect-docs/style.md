@@ -1,6 +1,6 @@
 # Style
 
-The docs speak in simple, declarative English: short sentences, one idea each, stated as fact. They name things with the terms in the repo's `GLOSSARY.md`, spelled and cased exactly as it defines them, and use each term in one sense everywhere. Learn draws its concepts from the glossary without mapping to it one to one.
+The docs speak in simple, declarative English: short sentences, one idea each, stated as fact. They name things with the terms in `{docs_dir}/PRODUCT.md` (`## Glossary`), spelled and cased exactly as it defines them, and use each term in one sense everywhere. Learn draws its concepts from the glossary without mapping to it one to one.
 
 Selling belongs to Learn's first section only. Every other page states what is true.
 

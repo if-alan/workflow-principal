@@ -22,7 +22,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Resolve `{docs_dir}` via `project-docs-dir.sh --read` and read `{docs_dir}/agents/issue-tracker.md`. If missing, tell the user to run `/setup-project`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker in `{docs_dir}/specs/<effort>/map.md` and `{docs_dir}/specs/<effort>/issues/<NN>-<slug>.md` (running `--write` before writing and committing `{docs_dir}` once at session end).
+**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Resolve `{docs_dir}` via `../project-docs/scripts/project-docs-dir.sh --read` (or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh --read`) and read `{docs_dir}/agents/issue-tracker.md`. If missing, tell the user to run `/setup-project`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker in `{docs_dir}/specs/<effort>/map.md` and `{docs_dir}/specs/<effort>/issues/<NN>-<slug>.md` (running `--write` before writing and committing `{docs_dir}` once at session end).
 
 ### The map body
 

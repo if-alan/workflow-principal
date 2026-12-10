@@ -14,7 +14,7 @@ Reach for it when the *words* are the problem:
 | --- | --- |
 | Two people mean different things by "cancellation" | `domain-modeling`: pick the canonical term, list the other under `_Avoid_` |
 | "Account" is doing three jobs in three files | `domain-modeling`: split it into Customer and User |
-| You just made a hard-to-reverse architectural choice | `domain-modeling`: it offers an ADR, if the choice clears the bar |
+| You just made a hard-to-reverse architectural choice | `domain-modeling`: it offers a `confirmed` `M-NNN` entry in `{docs_dir}/MEMORIES.md`, if the choice clears the bar |
 | The module's *shape* is the problem: where the seam goes, how deep the interface is | [codebase-design](https://aihero.dev/skills-codebase-design) |
 | You want the whole plan interrogated before you build | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), which drives this skill underneath |
 | You want a term looked up, not changed | Nothing. Read `{docs_dir}/PRODUCT.md` (`## Glossary`). It is a file. |
@@ -23,23 +23,23 @@ Reach for it when the *words* are the problem:
 
 None up front. The skill writes into two places and creates both lazily:
 
-- **`{docs_dir}/PRODUCT.md` (`## Glossary`)** at the repo root. The skill creates it when you settle the first term. In a repo with a `GLOSSARY-MAP.md` at the root, terms go into the per-context `{docs_dir}/PRODUCT.md` (`## Glossary`) the map points at instead.
-- **`{docs_dir}/MEMORIES.md`**. The skill creates it with the first ADR that clears the bar.
+- **`{docs_dir}/PRODUCT.md` (`## Glossary`)** for project-wide terms, and **`{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`)** for unit-scoped terms in multi-context repos. The skill creates the file lazily when you settle the first term.
+- **`{docs_dir}/MEMORIES.md`** (or unit `MEMORIES.md`). The skill creates it lazily with the first `confirmed` `M-NNN` decision that clears the bar.
 
 Nothing needs to exist before you start, and the skill creates nothing in advance.
 
 ## Two artifacts, two bars
 
-The glossary and the ADR have different bars. Most of the trouble with this skill comes from mixing them up.
+The glossary and the decision ledger have different bars. Most of the trouble with this skill comes from mixing them up.
 
-| | `{docs_dir}/PRODUCT.md` (`## Glossary`) | `docs/adr/NNNN-slug.md` |
+| | `## Glossary` (`PRODUCT.md` / `FEATURE.md`) | `MEMORIES.md` (`M-NNN` row) |
 | --- | --- | --- |
-| Holds | Terms. What a thing **is**, in one or two sentences, with rejected synonyms under `_Avoid_` | One decision, in one to three sentences: context, choice, reason |
+| Holds | Terms. What a thing **is**, in one or two sentences, with rejected synonyms under `_Avoid_` | One decision in one line (~200 chars): context, choice, reason |
 | Bar to write | A vague term became canonical | **All three**: hard to reverse, surprising without context, the result of a real trade-off |
 | Written | Inline, the moment the term is settled | Offered, not assumed |
 | Never holds | Implementation details, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), a scratch pad, general programming concepts | A diary of every choice made this session |
 
-Miss any one of the ADR's three tests and there is no ADR. An easily-reversed decision will just get reversed; an unsurprising one is nobody's question; one with no real alternative records that you did the obvious thing.
+Miss any one of the decision's three tests and there is no `M-NNN` row. An easily-reversed decision will just get reversed; an unsurprising one is nobody's question; one with no real alternative records that you did the obvious thing.
 
 The `{docs_dir}/PRODUCT.md` (`## Glossary`) rule matters most, because it is the one that breaks in practice. **It is a glossary and nothing else.** Left unchecked, models treat "write to `{docs_dir}/PRODUCT.md` (`## Glossary`)" as permission to persist every answer you give, and the file turns into a running spec. This is the most-reported problem with the skill, across several models.
 
@@ -47,18 +47,18 @@ The `{docs_dir}/PRODUCT.md` (`## Glossary`) rule matters most, because it is the
 
 When you state how something works, the skill checks the code and points out any contradiction. *"Your code cancels entire Orders, but you just said partial cancellation is possible, which is right?"* The skill makes the language and the code agree, out loud, before it changes either.
 
-It cross-references **code** and the committed `{docs_dir}/PRODUCT.md` (`## Glossary`) and ADRs, and nothing else. It does not search your issue tracker. If your team argued out a naming collision and settled it in a closed issue months ago, the skill raises it again as if it were new. There is [an open request](https://github.com/mattpocock/skills/issues/717) to fix this. Until then, the workaround is to put the instruction in your own `docs/agents/domain.md`, which the skills already read.
+It cross-references **code** and the committed `{docs_dir}/PRODUCT.md` (`## Glossary`) and `{docs_dir}/MEMORIES.md`, and nothing else. It does not search your issue tracker. If your team argued out a naming collision and settled it in a closed issue months ago, the skill raises it again as if it were new. There is [an open request](https://github.com/mattpocock/skills/issues/717) to fix this. Until then, the workaround is to put the instruction in your own `TECH.md` (`## Project rules`) or `CLAUDE.md`.
 
 ## Common questions
 
-**My `{docs_dir}/PRODUCT.md` (`## Glossary`) is 500 lines. 1,000. 3,000. What do I do?**
-The size is a symptom. The cause is that the file has taken in implementation detail and decisions that never belonged in a glossary. The fix is a direct instruction: `/grill-with-docs make my GLOSSARY.md more concise and remove any implementation details from it`. Run it against a bloated file and most of it goes. Only split it with a `GLOSSARY-MAP.md` once the file is lean and still covers two domains that a reader would not want to hold at once. Splitting a bloated file gives you several bloated files. The skill's guidance here is not yet strong enough to prevent the growth in the first place, and the issue tracking that is still open.
+**My `## Glossary` is 500 lines. 1,000. 3,000. What do I do?**
+The size is a symptom. The cause is that the section has taken in implementation detail and decisions that never belonged in a glossary. The fix is a direct instruction: `/grill-with-docs make my PRODUCT.md ## Glossary more concise and remove any implementation details from it`. Run it against a bloated section and most of it goes. Only split unit-specific terms into `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`) once the glossary is lean and still covers two domains that a reader would not want to hold at once.
 
-**Do I need a `{docs_dir}/PRODUCT.md` (`## Glossary`) or a `GLOSSARY-MAP.md`?**
-Start with one `{docs_dir}/PRODUCT.md` (`## Glossary`). Count [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), not packages: a monorepo with twenty packages can share one language. Move to a `GLOSSARY-MAP.md` when the same word means different things in two parts of the repo, and both meanings are right. To make the split, run `/domain-modeling split GLOSSARY.md by bounded context`. Each context gets its own `{docs_dir}/PRODUCT.md` (`## Glossary`), and the map at the repo root links to them.
+**Do I need `PRODUCT.md` (`## Glossary`) or per-unit `FEATURE.md` (`## Glossary`)?**
+Start with one `{docs_dir}/PRODUCT.md` (`## Glossary`). Count [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), not packages: a monorepo with twenty packages can share one language. Move unit-specific terms into `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`) when the same word means different things in two parts of the repo, and both meanings are right.
 
-**Why is it `{docs_dir}/PRODUCT.md` (`## Glossary`) and not `CONTEXT.md`?**
-It was `CONTEXT.md` (and `CONTEXT-MAP.md`) until 1.3.0. The file is a glossary and nothing else, so `{docs_dir}/PRODUCT.md` (`## Glossary`) says so, and, as one reader put it, "with ai agents everything is [context](https://www.aihero.dev/ai-coding-dictionary/context)". If your repo still has a `CONTEXT.md`, re-run `/setup-project`: it offers to `git mv` the file and update `docs/agents/domain.md`. Every skill in the set looks for `{docs_dir}/PRODUCT.md` (`## Glossary`), so keeping the old name means patching all of them.
+**Why is it `{docs_dir}/PRODUCT.md` (`## Glossary`) and not `CONTEXT.md` or `GLOSSARY.md`?**
+It was `CONTEXT.md` and `GLOSSARY.md` in earlier versions. Keeping the glossary inside `{docs_dir}/PRODUCT.md` (and unit `FEATURE.md`) keeps all external project documentation in one schema outside the target code repository. If your repo still has a `GLOSSARY.md` or `CONTEXT.md`, `/setup-project` or `/project-docs` offers to migrate those terms into `{docs_dir}/PRODUCT.md` (`## Glossary`).
 
 **Where did `/ubiquitous-language` go?**
 It was removed, and it was not deprecated. Its job moved into `domain-modeling`, which maintains the whole model continuously rather than dumping a glossary out of one conversation. Vocabulary enforcement now matters more, not less. It runs underneath grilling, triage and mapping rather than as a separate pass you have to remember.
@@ -79,7 +79,7 @@ No, and there is no plan for a skill that does. A domain language you do not und
 
 - It stops you mid-sentence to ask which of two things you meant, instead of picking one and moving on.
 - `{docs_dir}/PRODUCT.md` (`## Glossary`) changes **during** the conversation, not in a burst at the end.
-- It refuses to write an ADR for something you could undo tomorrow, and says which of the three tests failed.
+- It refuses to write a `MEMORIES.md` entry for something you could undo tomorrow, and says which of the three tests failed.
 - New entries define what a thing *is* in one or two sentences and name the words you are giving up under `_Avoid_`.
 - It quotes your code back at you when your code and your sentence disagree.
 - `{docs_dir}/PRODUCT.md` (`## Glossary`) gets shorter as often as it gets longer.

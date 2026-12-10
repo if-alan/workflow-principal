@@ -6,17 +6,17 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Resolve `{docs_dir}` via `project-docs-dir.sh --read`. The issue tracker and triage label vocabulary should be in `{docs_dir}/agents/issue-tracker.md` and `{docs_dir}/agents/triage-labels.md`. If not, tell the user to run `/setup-project`.
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain vocabulary from `{docs_dir}/PRODUCT.md` (`## Glossary`) throughout the spec, and respect confirmed decisions in `{docs_dir}/MEMORIES.md`, `STRUCTURE.md`, and `TECH.md`.
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label (no need for additional triage). When using the local markdown tracker, run `project-docs-dir.sh --write`, save to `{docs_dir}/specs/<feature-slug>/spec.md`, and commit `{docs_dir}` once at the end (`docs: <YYYY-MM-DD>`, pushing only if `origin` exists and `PROJECT_DOCS_AUTO_PUBLISH != 0`).
 
 <spec-template>
 

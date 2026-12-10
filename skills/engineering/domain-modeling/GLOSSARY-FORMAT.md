@@ -1,13 +1,11 @@
-# GLOSSARY.md Format
+# Glossary Format (`## Glossary` in `PRODUCT.md` / `FEATURE.md`)
+
+Glossary entries live inside `## Glossary` in `{docs_dir}/PRODUCT.md` (project-wide) or `{docs_dir}/units/<unit>/FEATURE.md` (unit-scoped).
 
 ## Structure
 
 ```md
-# {Context Name}
-
-{One or two sentence description of what this context is and why it exists.}
-
-## Language
+## Glossary
 
 **Order**:
 {A one or two sentence description of the term}
@@ -27,35 +25,11 @@ _Avoid_: Client, buyer, account
 - **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.
 - **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
 - **Bold other glossary terms inside a definition.** When a definition mentions another term, write it as `**Order**`, and let the sentence around it say how the two relate.
-- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
-- **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
+- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively.
+- **Group terms under subheadings** (`### ...`) when natural clusters emerge.
+- **No implementation details.** `## Glossary` is a glossary and nothing else.
 
 ## Single vs multi-context repos
 
-**Single context (most repos):** One `GLOSSARY.md` at the repo root.
-
-**Multiple contexts:** A `GLOSSARY-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
-
-```md
-# Glossary Map
-
-## Contexts
-
-- [Ordering](./src/ordering/GLOSSARY.md): receives and tracks customer orders
-- [Billing](./src/billing/GLOSSARY.md): generates invoices and processes payments
-- [Fulfillment](./src/fulfillment/GLOSSARY.md): manages warehouse picking and shipping
-
-## Relationships
-
-- **Ordering → Fulfillment**: Ordering emits `OrderPlaced` events; Fulfillment consumes them to start picking
-- **Fulfillment → Billing**: Fulfillment emits `ShipmentDispatched` events; Billing consumes them to generate invoices
-- **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
-```
-
-The skill infers which structure applies:
-
-- If `GLOSSARY-MAP.md` exists, read it to find contexts
-- If only a root `GLOSSARY.md` exists, single context
-- If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
-
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+- **Single context (most repos):** Keep all terms in `{docs_dir}/PRODUCT.md` under `## Glossary`.
+- **Multiple contexts:** Keep system-wide terms in `{docs_dir}/PRODUCT.md` (`## Glossary`) and unit-specific terms in `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`), indexed from `PRODUCT.md`'s `## Flow index`.

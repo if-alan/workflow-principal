@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+When exploring the codebase, resolve `{docs_dir}` via `project-docs-dir.sh --read` (proceed silently if absent) and read `{docs_dir}/PRODUCT.md` (`## Glossary`), `STRUCTURE.md`, and `MEMORIES.md` to get a clear mental model of the relevant modules and confirmed decisions.
 
 ## Redact
 

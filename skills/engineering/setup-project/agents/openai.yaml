@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Project"
+  short_description: "Configure external docs and issue tracker for a repo"
+policy:
+  allow_implicit_invocation: false

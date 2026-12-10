@@ -18,7 +18,7 @@ Each candidate belongs to one category, and the category decides where the fix g
 | --- | --- |
 | The agent took a long time to find a file or fact | A **navigation pointer** from a file it already reads |
 | It made a mistake a tool could have caught | An **[automated check](https://www.aihero.dev/ai-coding-dictionary/automated-check)**: lint rule, type, test, pre-commit hook, CI job |
-| The reviewer missed a judgement-call mistake | A rule in `CODING_STANDARDS.md` for the reviewer agent |
+| The reviewer missed a judgement-call mistake | A rule in `{docs_dir}/TECH.md` for the reviewer agent |
 | `AGENTS.md` or `CLAUDE.md` is large | Move its steering out, into standards or checks |
 | A tool call was expensive for what it returned | Streamline the tool, or replace it |
 | A steering file is full of lines that change nothing | Delete the **no-ops** |
@@ -50,7 +50,7 @@ By default it reviews the current session. That is the best case, because the st
 
 Usually not, and `retro` pushes back on this more than anything else. A line in `CLAUDE.md` loads into every session, gives less weight to everything else in the file, and goes out of date as the code changes. If the mistake is mechanical, the fix is a check that fails. If it is a judgement call, it goes in the coding standards the reviewer reads. `AGENTS.md` and `CLAUDE.md` are for navigation pointers and little else. For the same reason, `retro` is not a [memory system](https://www.aihero.dev/ai-coding-dictionary/memory-system). It does not store what happened. It changes the environment so the mistake cannot happen again.
 
-**My setup mentions `CODING_STANDARDS.md` and I don't have one. Where does it come from?**
+**My setup mentions `{docs_dir}/TECH.md` and I don't have one. Where does it come from?**
 
 No skill ships the file. The first time a session finds a judgement-call rule for the reviewer, `retro` proposes to create it. After you accept, [code-review](https://aihero.dev/skills-code-review) reads it. Any other standards doc you already keep, such as `CONTRIBUTING.md`, works the same way.
 
@@ -78,4 +78,4 @@ Run it after a build worth learning from, in the same session or pointed at that
 - [code-review](https://aihero.dev/skills-code-review) is the reviewer agent that `retro` most often tunes. New coding standards go where its Standards axis reads them.
 - [writing-for-agents](https://aihero.dev/skills-writing-for-agents) sets the writing style for every steering file and skill that `retro` proposes, and `retro` loads it before it starts.
 
-[ask-matt](https://aihero.dev/skills-ask-matt) routes across the whole set when you are unsure which skill the situation needs.
+[ask-workflow](https://aihero.dev/skills-ask-workflow) routes across the whole set when you are unsure which skill the situation needs.

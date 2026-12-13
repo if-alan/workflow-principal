@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install the Principal Workflow Engineer toolkit (workflow-principal) for
-# Claude Code, Cursor, OpenCode, Antigravity, Codex, and Gemini CLI.
-# Usage: bash install-workflow-principal.sh [--target claude|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]
+# Claude Code, Cursor, OpenCode, Antigravity, Codex, Gemini CLI, and Claude Desktop upload zips.
+# Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]
 # Idempotent: safe to run multiple times.
 
 set -e
@@ -24,11 +24,11 @@ while [ $# -gt 0 ]; do
             [ -n "$DOCS_ROOT_ARG" ] || { echo "--docs-root requires a path" >&2; exit 1; }
             ;;
         -h|--help)
-            echo "Usage: bash install-workflow-principal.sh [--target claude|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]"
+            echo "Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]"
             exit 0
             ;;
         *)
-            echo "Unknown option: $1 (use --target claude|cursor|opencode|antigravity|codex|gemini|all and optional --docs-root <path>)" >&2
+            echo "Unknown option: $1 (use --target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all and optional --docs-root <path>)" >&2
             exit 1
             ;;
     esac
@@ -40,8 +40,8 @@ validate_target() {
     IFS=',' read -ra _targets <<< "$TARGET"
     for item in "${_targets[@]}"; do
         case "$item" in
-            claude|cursor|opencode|antigravity|codex|gemini|all) ;;
-            *) echo "Invalid --target '$TARGET' (use claude|cursor|opencode|antigravity|codex|gemini|all)" >&2; exit 1 ;;
+            claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all) ;;
+            *) echo "Invalid --target '$TARGET' (use claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all)" >&2; exit 1 ;;
         esac
     done
 }
@@ -63,6 +63,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
+CLAUDE_DESKTOP_UPLOADS_DIR="$HOME/.claude-desktop-uploads"
 CURSOR_SKILLS_DIR="$HOME/.cursor/skills"
 AGENTS_SKILLS_DIR="$HOME/.agents/skills"
 OPENCODE_SKILL_DIR="$HOME/.config/opencode/skill"
@@ -106,6 +107,47 @@ ensure_symlink() {
 
     ln -s "$source" "$target"
     echo "${pad}Linked."
+}
+
+# Claude Desktop rejects a zip whose root is SKILL.md. The skill folder must be the
+# top entry (<name>/SKILL.md). Skip rewrite when extracted files match.
+# (Duplicated from skills/install-skills.sh on purpose — each folder stays self-contained.)
+write_claude_desktop_skill_zip() {
+    local name="$1"
+    local source_dir="$2"
+    local dest="$CLAUDE_DESKTOP_UPLOADS_DIR/$name.zip"
+    local base
+    base="$(basename "$source_dir")"
+    if [ "$base" != "$name" ]; then
+        echo "      ERROR: skill directory '$base' must be named '$name' (Claude requires the folder name to match SKILL.md)." >&2
+        exit 1
+    fi
+    if ! command -v zip >/dev/null 2>&1; then
+        echo "      WARNING: zip is missing. Zip the folder '$name' from its parent so the archive contains $name/SKILL.md."
+        echo "      Source folder: $source_dir"
+        return 0
+    fi
+    mkdir -p "$CLAUDE_DESKTOP_UPLOADS_DIR"
+    local tmp="${dest}.tmp-${STAMP}"
+    rm -f "$tmp"
+    (
+        cd "$(dirname "$source_dir")" || exit 1
+        zip -qr -X "$tmp" "$name" -x '*.DS_Store' -x '*/.DS_Store' -x '__MACOSX/*' -x '*/__MACOSX/*'
+    )
+    if [ -f "$dest" ]; then
+        local extracted
+        extracted="$(mktemp -d "${TMPDIR:-/tmp}/claude-desktop-zip.XXXXXX")"
+        if unzip -q "$dest" -d "$extracted" \
+            && diff -rq -x '.DS_Store' -x '__MACOSX' "$source_dir" "$extracted/$name" >/dev/null 2>&1; then
+            rm -rf "$extracted"
+            rm -f "$tmp"
+            echo "      Upload zip already matches, skipping → $dest"
+            return 0
+        fi
+        rm -rf "$extracted"
+    fi
+    mv "$tmp" "$dest"
+    echo "      Upload zip → $dest"
 }
 
 ensure_plugin_manifest() {
@@ -261,7 +303,18 @@ for src in "${SKILL_DIRS[@]}"; do
     if has_target gemini; then
         install_gemini_command "$name" "$src"
     fi
+    if has_target claude-desktop; then
+        echo "    → $CLAUDE_DESKTOP_UPLOADS_DIR/$name.zip"
+        write_claude_desktop_skill_zip "$name" "$src"
+    fi
 done
+
+if has_target claude-desktop; then
+    echo "Claude Desktop does not load files on disk."
+    echo "Upload each zip in ~/.claude-desktop-uploads/ via Customize → Skills → Add → Upload skill."
+    echo "If the sidebar says Plugins, use Upload skill there. The archive root must be <name>/SKILL.md."
+    echo "Only promoted skills (engineering and productivity) are packaged. misc and in-progress are not."
+fi
 
 docs_config_file() {
     printf '%s/project-docs/docs-root\n' "${XDG_CONFIG_HOME:-$HOME/.config}"

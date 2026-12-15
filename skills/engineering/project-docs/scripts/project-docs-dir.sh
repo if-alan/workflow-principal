@@ -12,7 +12,7 @@
 #   project-docs-dir.sh [--project <dir>]           Resolve only (writes nothing)
 #   project-docs-dir.sh [--project <dir>] --read    Same as above, for reading
 #   project-docs-dir.sh [--project <dir>] --write   Create the folder (configured only)
-#   project-docs-dir.sh [--project <dir>] --set-dir <relative-path>
+#   project-docs-dir.sh [--project <dir>] --set-dir <path>
 #                                                   Store the folder name, then create it
 #
 # Stdout is key=value lines:
@@ -40,7 +40,7 @@ SET_DIR=""
 usage() {
     cat <<'EOF'
 usage: project-docs-dir.sh [--project <dir>] [--read|--write]
-       project-docs-dir.sh [--project <dir>] --set-dir <relative-path>
+       project-docs-dir.sh [--project <dir>] --set-dir <path>
 EOF
 }
 
@@ -62,7 +62,7 @@ while [ $# -gt 0 ]; do
             shift
             SET_DIR="${1:-}"
             if [ -z "$SET_DIR" ]; then
-                echo "--set-dir needs a relative folder path." >&2
+                echo "--set-dir needs a folder path (relative to the repo, or absolute)." >&2
                 exit 1
             fi
             ;;
@@ -94,20 +94,20 @@ emit() {
     printf '%s=%s\n' "$1" "$2"
 }
 
-# A folder is "ours" when one of its top-level .md files carries an
-# updated-by line naming /project-docs in its frontmatter.
+# A folder is "ours" when any .md file in it carries an updated-by line naming
+# /project-docs in its frontmatter. Unit files (units/<x>/FEATURE.md) count too.
 has_marker() {
     local dir="$1"
     [ -d "$dir" ] || return 1
-    find "$dir" -maxdepth 2 -name '*.md' -exec grep -l -m1 '^updated-by: .*project-docs' {} + 2>/dev/null | head -n 1 | grep -q .
+    find "$dir" -name .git -prune -o -type f -name '*.md' -exec grep -l -m1 '^updated-by: .*project-docs' {} + 2>/dev/null | head -n 1 | grep -q .
 }
 
-# Reject anything that is not a plain relative path inside the repo.
+# Accepts a relative path (inside the repo) or an absolute / ~ path (anywhere).
 validate_name() {
     local name="$1"
     case "$name" in
-        "" | /* | -* | .git | .git/* | */.git | */.git/*)
-            echo "Invalid folder name: '$name'. Use a relative path inside the repo, e.g. docs or project-docs." >&2
+        "" | -* | .git | .git/* | */.git | */.git/*)
+            echo "Invalid folder name: '$name'. Use a relative path such as docs, or an absolute path such as ~/Docs/my-app." >&2
             exit 1
             ;;
     esac
@@ -129,9 +129,17 @@ fi
 
 if [ "$MODE" = "set-dir" ]; then
     NAME="${SET_DIR%/}"
+    case "$NAME" in
+        "~") NAME="$HOME" ;;
+        "~/"*) NAME="$HOME/${NAME#"~/"}" ;;
+    esac
     validate_name "$NAME"
+    case "$NAME" in
+        /*) SET_TARGET="$NAME" ;;
+        *) SET_TARGET="$ROOT/$NAME" ;;
+    esac
     git -C "$ROOT" config --local project-docs.dir "$NAME"
-    mkdir -p "$ROOT/$NAME"
+    mkdir -p "$SET_TARGET"
     echo "Stored project-docs.dir=$NAME in this clone's .git/config (not committed)." >&2
 else
     NAME="$(git -C "$ROOT" config --local --get project-docs.dir 2>/dev/null || true)"
@@ -153,7 +161,10 @@ else
     fi
 fi
 
-DIR="$ROOT/$NAME"
+case "$NAME" in
+    /*) DIR="$NAME" ;;
+    *) DIR="$ROOT/$NAME" ;;
+esac
 EXISTS="no"
 [ -d "$DIR" ] && EXISTS="yes"
 

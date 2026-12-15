@@ -1,8 +1,8 @@
 ## What it does
 
-`project-docs` builds and maintains a structured documentation set for any codebase. The docs are ordinary files in one folder inside the project repository (`{docs_dir}`, default `docs/`). On first use the agent asks which folder to use, and remembers the answer for that clone.
+`project-docs` builds and maintains a structured documentation set for any codebase. The docs are ordinary files in one folder (`{docs_dir}`): `docs/` inside the project repository by default, or any other folder you choose, inside or outside the repo. On first use the agent asks which folder to use, and remembers the answer for that clone.
 
-It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`) and creates `MEMORIES.md` and `TECH_DEBT.md` lazily when there is something to record. With `--scope`, it writes unit-level `FEATURE.md` (and lazy unit `MEMORIES.md`) without regenerating project-wide structure or stack docs. It does not commit: the docs travel with the project's normal commits and merge requests.
+It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`) and creates `MEMORIES.md` and `TECH_DEBT.md` lazily when there is something to record. With `--scope`, it writes unit-level `FEATURE.md` (and lazy unit `MEMORIES.md`) without regenerating project-wide structure or stack docs. It does not commit. A folder inside the repo travels with the project's normal commits and merge requests. A folder outside the repo is kept under your own version control.
 
 ## When to reach for it
 
@@ -11,8 +11,8 @@ It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`)
 
 ## Prerequisites
 
-- A git repository. The docs folder is created inside it.
-- Agreement on the folder name. On first use the agent asks: `docs/` by default, or another folder if `docs/` already exists or you prefer a different name. The choice is stored in the clone's `.git/config` (`project-docs.dir`), so it is not committed.
+- A git repository, so the folder choice can be remembered per clone.
+- Agreement on the folder. On first use the agent asks: `docs/` by default, another folder name if `docs/` already exists, or a path outside the repo such as `~/Docs/my-app`. The choice is stored in the clone's `.git/config` (`project-docs.dir`), so it is not committed.
 
 ## Files and ownership
 

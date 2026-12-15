@@ -1,11 +1,11 @@
 ---
 name: project-docs
-description: "Author, update, or scope structured project documentation for any codebase or programming language. Writes ordinary files into a docs folder inside the project repo (default docs/, agreed with the user on first use), runs discovery before authoring, dispatches parallel read-only unit analyzers for brownfield repos, and enforces ownership markers and a strict no-overwrite contract. Supports --greenfield, --brownfield, --expand, and --scope."
+description: "Author, update, or scope structured project documentation for any codebase or programming language. Writes ordinary files into a docs folder (default docs/ inside the project repo, or another folder the user agrees to on first use), runs discovery before authoring, dispatches parallel read-only unit analyzers for brownfield repos, and enforces ownership markers and a strict no-overwrite contract. Supports --greenfield, --brownfield, --expand, and --scope."
 ---
 
 # Project Docs (`/project-docs`)
 
-Builds or updates a structured documentation set for **any** codebase (backend, web, mobile, CLI, library, monorepo: any language). The docs are ordinary files in a folder **inside the project repository**. They follow the project's own branches and commits. Nothing is committed or pushed by this skill.
+Builds or updates a structured documentation set for **any** codebase (backend, web, mobile, CLI, library, monorepo: any language). The docs are ordinary files in one folder the user agrees to: `docs/` inside the project repository by default, or another folder (inside or outside the repo, such as `~/Docs/my-app`). Nothing is committed or pushed by this skill.
 
 - **Without `--scope`**: writes three required files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`). Creates `MEMORIES.md` and `TECH_DEBT.md` lazily, only when there is something to record. Never auto-creates unit `FEATURE.md` files.
 - **With `--scope`**: writes `units/<unit>/FEATURE.md` or `flows/<slug>/FEATURE.md`, plus a lazy unit `MEMORIES.md`. Does **not** regenerate `STRUCTURE.md` or `TECH.md`. Patches the `PRODUCT.md` flow index only (status `documented-at <path>`). `TECH_DEBT.md` stays the project-wide ledger.
@@ -35,7 +35,7 @@ bash "<skill_dir>/scripts/project-docs-dir.sh" --project "<project-root>" --read
 - `configured`: use `docs_dir` as `{docs_dir}`. Continue.
 - `unnamed`: no folder is set and `docs/` does not exist. Ask: *"Save project docs in `<project_root>/docs/`? (yes / another folder)"*.
   - Yes: run `--set-dir docs`.
-  - Another folder: ask for its path, relative to the repo root, then run `--set-dir <path>`.
+  - Another folder: ask for its path. A relative path is inside the repo. An absolute path or a `~/` path can be anywhere. Then run `--set-dir <path>`.
 - `name-taken`: no folder is set, but `docs/` already exists and was not written by this skill. Ask: *"`docs/` already exists and is not a project-docs folder. Use it as is, or pick another folder name?"*
   - Use it: run `--set-dir docs`. This adopts the existing folder.
   - Another name: ask for it, then run `--set-dir <name>`.
@@ -206,7 +206,7 @@ Print:
 /project-docs complete
 
 Mode: {full | scoped (--scope {scope_arg} → {unit_docs_dir})}
-Docs: {docs_dir}  (inside the project repo)
+Docs: {docs_dir}  (inside the project repo, or outside it)
 
 Files written:
   {created | updated | skipped}
@@ -221,7 +221,7 @@ Next steps:
   - {IF full: Run /project-docs --scope <unit> to document a specific module or flow.}
 ```
 
-Leave the changes **uncommitted** unless the user asks for a commit. They travel with the project's normal commits, so the team reviews them in the same merge request as the code.
+Leave the changes **uncommitted** unless the user asks for a commit. A folder inside the repo travels with the project's normal commits, so the team reviews the docs in the same merge request as the code. A folder outside the repo is not in git; the user keeps it under their own version control.
 
 ---
 

@@ -34,13 +34,13 @@ Run the idempotent installer (or `ai-kit/install.sh --workflow-principal`):
 bash install-workflow-principal.sh
 ```
 
-It installs the 28 promoted skills (`skills/engineering/*` and `skills/productivity/*`) into Claude Code, Cursor, OpenCode, Antigravity, Codex, and Gemini, and optionally configures `<docs-root>` via `--docs-root <path>`.
+It installs the 28 promoted skills (`skills/engineering/*` and `skills/productivity/*`) into Claude Code, Cursor, OpenCode, Antigravity, Codex, and Gemini.
 
 ### 2. Run `/setup-project`
 
 In your agent, run it once per repo. It will:
 
-- Resolve or initialize external `{docs_dir}` (`<docs-root>/<project_key>/<branch>`)
+- Resolve or create `{docs_dir}` inside the project repo (the folder is agreed per project)
 - Ask you which issue tracker you want to use (GitHub, GitLab, or local files in `{docs_dir}/specs/`)
 - Ask you what labels you apply to tickets when you triage them (`/triage` uses labels)
 
@@ -93,7 +93,7 @@ This concision pays off session after session.
 
 </details>
 
-This is built into [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md). It's a grilling session, but that helps you build a shared language with the AI, and record hard-to-explain decisions in external `{docs_dir}/MEMORIES.md`.
+This is built into [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md). It's a grilling session, but that helps you build a shared language with the AI, and record hard-to-explain decisions in `{docs_dir}/MEMORIES.md`.
 
 It's hard to explain how powerful this is. It might be the single coolest technique in this repo. Try it, and see.
 
@@ -160,7 +160,7 @@ Skills I use daily for code work.
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology in `{docs_dir}/PRODUCT.md` (`## Glossary`) and decisions in `{docs_dir}/MEMORIES.md` inline.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-- **[setup-project](./skills/engineering/setup-project/SKILL.md)**: Configure this repo for the engineering skills (external `{docs_dir}`, issue tracker, triage labels). Run once per repo before using the other engineering skills.
+- **[setup-project](./skills/engineering/setup-project/SKILL.md)**: Configure this repo for the engineering skills (`{docs_dir}`, issue tracker, triage labels). Run once per repo before using the other engineering skills.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesizes what you've already discussed.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written as files under `{docs_dir}/specs/`, or as native blocking links on a real tracker.
 - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
@@ -172,9 +172,9 @@ Skills I use daily for code work.
 
 - **[prototype](./skills/engineering/prototype/SKILL.md)**: Build a throwaway prototype to answer a design question, either a single shareable HTML file for state/logic questions, or several radically different UI variations toggleable from one route.
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
-- **[research](./skills/engineering/research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in external `{docs_dir}/research/`, run as a background agent.
+- **[research](./skills/engineering/research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in `{docs_dir}/research/`, run as a background agent.
 - **[tdd](./skills/engineering/tdd/SKILL.md)**: Test-driven development with a red-green-refactor loop. Builds features or fixes bugs one vertical slice at a time.
-- **[project-docs](./skills/engineering/project-docs/SKILL.md)**: Author, update, scope, or merge external per-project documentation (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, `MEMORIES.md`, `TECH_DEBT.md`, `FEATURE.md`) in a bare-git worktree repo per branch.
+- **[project-docs](./skills/engineering/project-docs/SKILL.md)**: Author, update, or scope project documentation (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, `MEMORIES.md`, `TECH_DEBT.md`, `FEATURE.md`) in a bare-git worktree repo per branch.
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)**: Actively build and sharpen a project's domain model: challenge terms against `{docs_dir}/PRODUCT.md` (`## Glossary`), stress-test with edge-case scenarios, and record confirmed decisions in `{docs_dir}/MEMORIES.md`.
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**: Shared discipline and vocabulary for designing deep modules: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface.
 - **[code-review](./skills/engineering/code-review/SKILL.md)**: Two-axis review of the diff since a fixed point: **Standards** (does it follow the repo's coding standards, plus a Fowler smell baseline?) and **Spec** (does it faithfully implement the originating issue/spec?), run as parallel sub-agents so neither pollutes the other.

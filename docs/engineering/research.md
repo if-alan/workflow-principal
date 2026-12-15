@@ -2,7 +2,7 @@
 
 `research` answers a question by reading the sources that own the answer, then leaves a cited Markdown file in `{docs_dir}/research/<slug>.md`. It works only from **[primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source)**: official docs, source code, specs, first-party APIs. It follows every claim back to the source that owns it, so it will not repeat a blog post's account of an API when the API's own docs are reachable.
 
-It does not answer you in the conversation. The output is a file, written to external `{docs_dir}/research/`, with a link on each claim. You get a document you can react to, hand to another agent, or throw away, rather than an answer that is gone when the [session](https://www.aihero.dev/ai-coding-dictionary/session) ends.
+It does not answer you in the conversation. The output is a file, written to `{docs_dir}/research/`, with a link on each claim. You get a document you can react to, hand to another agent, or throw away, rather than an answer that is gone when the [session](https://www.aihero.dev/ai-coding-dictionary/session) ends.
 
 ## When to reach for it
 
@@ -26,7 +26,7 @@ The reading runs as a **background agent**. You keep working while it follows ea
 
 Nothing stops the background agent from spawning another background agent of its own. This is the skill's best-documented problem.
 
-It writes one file per run into `{docs_dir}/research/<slug>.md` outside the target code repository, and commits `{docs_dir}` once when done.
+It writes one file per run into `{docs_dir}/research/<slug>.md`, inside the project repository, and leaves it uncommitted for you to commit with the project.
 
 ## Common questions
 
@@ -36,9 +36,9 @@ No. This is an open bug, [issue #530](https://github.com/mattpocock/skills/issue
 
 The opposite failure also happens. If your own global instructions forbid an agent from re-delegating work, the background agent declines the task, and the skill does nothing without telling you.
 
-**Where does the file live, and is it committed to the code repo?**
+**Where does the file live?**
 
-Never in the code repo. It lives in external `{docs_dir}/research/<slug>.md` on the branch's docs worktree and is committed there (`docs: <YYYY-MM-DD>`), keeping your target code repository clean while still letting later sessions reference the findings.
+In `{docs_dir}/research/<slug>.md`, apart from the source code, so later sessions can reference the findings without mixing them into the code.
 
 **What counts as a "high-trust" primary source, and who decides?**
 

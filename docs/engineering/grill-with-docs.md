@@ -2,7 +2,7 @@
 
 `grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it, and writes the vocabulary and the hard decisions into your repo while it does. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
 
-It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves files on disk in external `{docs_dir}`. When a term resolves, the skill writes it to `{docs_dir}/PRODUCT.md` (`## Glossary`) at once, not in a batch at the end. When a decision passes three gates, the skill writes it as a `confirmed` `M-NNN` row in `{docs_dir}/MEMORIES.md`. That is the whole difference, and it also causes most of the trouble people have with the skill.
+It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves files on disk in `{docs_dir}`. When a term resolves, the skill writes it to `{docs_dir}/PRODUCT.md` (`## Glossary`) at once, not in a batch at the end. When a decision passes three gates, the skill writes it as a `confirmed` `M-NNN` row in `{docs_dir}/MEMORIES.md`. That is the whole difference, and it also causes most of the trouble people have with the skill.
 
 ## When to reach for it
 
@@ -22,7 +22,7 @@ The wayfinder split comes down to session count: `/grill-with-docs` for single-s
 
 ## Prerequisites
 
-The skill writes into external `{docs_dir}`, keeping the target code repo clean. Resolved terms go to `{docs_dir}/PRODUCT.md` (`## Glossary`), or to `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`) for multi-context repos. Decisions go to `{docs_dir}/MEMORIES.md` (`confirmed` `M-NNN` rows). The skill creates both lazily only when it needs them, and commits `{docs_dir}` once at session end.
+The skill writes into `{docs_dir}`, keeping the target code repo clean. Resolved terms go to `{docs_dir}/PRODUCT.md` (`## Glossary`), or to `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`) for multi-context repos. Decisions go to `{docs_dir}/MEMORIES.md` (`confirmed` `M-NNN` rows). The skill creates both lazily only when it needs them, and commits `{docs_dir}` once at session end.
 
 It also needs two other skills present, because its own `SKILL.md` is one line that delegates to them. [grilling](https://aihero.dev/skills-grilling) supplies the interview, and [domain-modeling](https://aihero.dev/skills-domain-modeling) supplies the writing. Installing `grill-with-docs` alone gets you a skill that does not work.
 

@@ -1,6 +1,6 @@
 ## What it does
 
-`setup-project` answers three questions about one repo: where `{docs_dir}` lives on this machine, where issues live, and what the triage labels are called. It records the answers as markdown files under `{docs_dir}/agents/` outside the target code repository.
+`setup-project` answers three questions about one repo: where `{docs_dir}` lives on this machine, where issues live, and what the triage labels are called. It records the answers as markdown files under `{docs_dir}/agents/`, inside the project repository.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `{docs_dir}/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -14,14 +14,14 @@ Reach for it once per repo, before the first use of any other engineering skill.
 
 ## Prerequisites
 
-It writes into `{docs_dir}` outside the target code repo:
+It writes into `{docs_dir}`:
 
 | It writes | Where |
 | --- | --- |
 | `issue-tracker.md` | `{docs_dir}/agents/` |
 | `triage-labels.md` | `{docs_dir}/agents/`, only when the `triage` skill is installed |
 
-Everything is committed to `{docs_dir}` (never into the target code repository). There is no user-level tracker config; every project gets its own `{docs_dir}/agents/` worktree.
+Everything is written to `{docs_dir}` and left for you to commit with the project. There is no user-level tracker config; every project gets its own `{docs_dir}/agents/` folder.
 
 ## The three decisions
 

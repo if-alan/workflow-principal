@@ -57,7 +57,7 @@ A starting situation that generates work, then merges onto the main flow.
 
 Not feature work, just upkeep.
 
-- **`/project-docs`** builds or updates the external per-branch documentation set in `{docs_dir}` (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, plus lazy `MEMORIES.md` and `TECH_DEBT.md`). Pass `--scope <unit-or-slug>` for feature-scale `FEATURE.md`, or `--merge <branch>` when merging branches.
+- **`/project-docs`** builds or updates the project documentation set in `{docs_dir}` (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, plus lazy `MEMORIES.md` and `TECH_DEBT.md`). Pass `--scope <unit-or-slug>` for feature-scale `FEATURE.md`.
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 
 ## Vocabulary underneath
@@ -95,4 +95,4 @@ Off the main flow entirely.
 
 ## Precondition
 
-**`/setup-project`**: run before your first engineering flow to configure external `{docs_dir}`, the issue tracker, and triage labels the other skills assume. Custom issue trackers also work.
+**`/setup-project`**: run before your first engineering flow to configure `{docs_dir}`, the issue tracker, and triage labels the other skills assume. Custom issue trackers also work.

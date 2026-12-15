@@ -9,12 +9,11 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## Resolving `{docs_dir}`
 
-All domain docs live outside the target code repo in `{docs_dir}`, resolved via `project-docs-dir.sh` (`../project-docs/scripts/project-docs-dir.sh` or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh`):
+All domain docs live in `{docs_dir}`, a folder inside the project repo. Resolve it via `project-docs-dir.sh` (`../project-docs/scripts/project-docs-dir.sh` or `~/.agents/skills/project-docs/scripts/project-docs-dir.sh`):
 
-1. When reading: run `bash "<project_docs_dir_sh>" --project "<project-root>" --read`. If `mode=unconfigured`, `missing`, `detached`, `not-git`, or `state=no-repo`, proceed without external docs until the user wants to write.
+1. When reading: run `bash "<project_docs_dir_sh>" --project "<project-root>" --read`. If `mode` is `unnamed`, `name-taken`, or `not-git`, proceed without project docs until the user agrees on a folder.
 2. Before the first write: run `bash "<project_docs_dir_sh>" --project "<project-root>" --write`.
-   - If `mode=unconfigured` or `missing`, ask the user for the absolute `<docs-root>` folder on this machine, run `install-workflow-principal.sh --docs-root "<path>"` (or `project-docs-dir.sh --set-root "<path>"`), and re-run `--write`.
-   - If `state=no-repo`, ask the user before running `--init`, then run `--write`.
+   - If `mode` is `unnamed` or `name-taken`, ask the user for the folder (project-docs Step 0), run `--set-dir <name>`, then re-run `--write`.
 
 ## File structure inside `{docs_dir}`
 
@@ -60,4 +59,4 @@ If any of the three is missing, skip it. Use the format in [DECISION-FORMAT.md](
 
 ## Commit `{docs_dir}` at session end
 
-Do not commit after every individual inline edit. At the end of the session or skill, inside `{docs_dir}`, stage only the files touched by this run and commit with subject `docs: <YYYY-MM-DD>` and a one-line body naming the files. If `PROJECT_DOCS_AUTO_PUBLISH=0`, show `git status --short` and ask before committing; otherwise commit and push (`git push origin <branch>`, no `-u`, no `--force`, no `git fetch`) only if `git -C "{docs_dir}" remote get-url origin >/dev/null 2>&1` succeeds.
+Do not commit after every individual inline edit. At the end of the session or skill, leave the `{docs_dir}` changes uncommitted and list the files touched. The user commits them with the project.

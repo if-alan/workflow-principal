@@ -22,7 +22,7 @@ feature_path:    "{absolute path to this unit's FEATURE.md if it exists, else nu
 memories_path:   "{list of MEMORIES.md paths (project and/or unit) that exist; or null}"
 ```
 
-`memories_path` is a list, not a single string. Paths are absolute paths in the docs worktree.
+`memories_path` is a list, not a single string. Paths are absolute paths in the docs folder.
 
 ---
 

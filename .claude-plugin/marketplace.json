@@ -10,7 +10,7 @@
       "name": "workflow-principal",
       "source": "./",
       "version": "1.3.2",
-      "description": "Principal software engineering and productivity workflow skills (including external project-docs).",
+      "description": "Principal software engineering and productivity workflow skills (including project-docs).",
       "category": "engineering",
       "keywords": [
         "engineering",

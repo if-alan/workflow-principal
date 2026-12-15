@@ -1,13 +1,12 @@
 #!/bin/bash
 # Install the Principal Workflow Engineer toolkit (workflow-principal) for
 # Claude Code, Cursor, OpenCode, Antigravity, Codex, Gemini CLI, and Claude Desktop upload zips.
-# Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]
+# Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all]
 # Idempotent: safe to run multiple times.
 
 set -e
 
 TARGET="all"
-DOCS_ROOT_ARG=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -17,18 +16,12 @@ while [ $# -gt 0 ]; do
             [ -n "${1:-}" ] || { echo "--target requires a value" >&2; exit 1; }
             TARGET="$1"
             ;;
-        --docs-root=*) DOCS_ROOT_ARG="${1#*=}" ;;
-        --docs-root)
-            shift
-            DOCS_ROOT_ARG="${1:-}"
-            [ -n "$DOCS_ROOT_ARG" ] || { echo "--docs-root requires a path" >&2; exit 1; }
-            ;;
         -h|--help)
-            echo "Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--docs-root <path>]"
+            echo "Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all]"
             exit 0
             ;;
         *)
-            echo "Unknown option: $1 (use --target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all and optional --docs-root <path>)" >&2
+            echo "Unknown option: $1 (use --target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all)" >&2
             exit 1
             ;;
     esac
@@ -159,7 +152,7 @@ ensure_plugin_manifest() {
   "name": "workflow-principal",
   "displayName": "Principal Workflow Engineer",
   "version": "1.3.2",
-  "description": "Principal software engineering and productivity workflow skills (including external project-docs).",
+  "description": "Principal software engineering and productivity workflow skills (including project-docs).",
   "suggestedPrompts": [
     "Document this repository using /project-docs",
     "Run /grill-with-docs to sharpen this design",
@@ -316,100 +309,6 @@ if has_target claude-desktop; then
     echo "Only promoted skills (engineering and productivity) are packaged. misc and in-progress are not."
 fi
 
-docs_config_file() {
-    printf '%s/project-docs/docs-root\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
-}
-
-expand_docs_path() {
-    local p="$1"
-    case "$p" in
-        "~") p="$HOME" ;;
-        "~/"*) p="$HOME/${p#~/}" ;;
-    esac
-    case "$p" in
-        /*) ;;
-        *) p="$(pwd)/$p" ;;
-    esac
-    printf '%s\n' "$p"
-}
-
-apply_docs_permissions() {
-    local path="$1"
-    if has_target claude; then
-        local settings="$HOME/.claude/settings.json"
-        mkdir -p "$HOME/.claude"
-        [ -f "$settings" ] || printf '%s\n' '{}' > "$settings"
-        if require_jq_warn "$settings"; then
-            local updated
-            if updated="$(jq --arg path "$path" '
-                .permissions = (.permissions // {})
-                | .permissions.additionalDirectories = ((.permissions.additionalDirectories // []) + [$path] | unique)
-            ' "$settings")"; then
-                printf '%s\n' "$updated" > "$settings"
-                echo "    Claude Code: permissions.additionalDirectories includes $path"
-            fi
-        fi
-    fi
-
-    if has_target cursor; then
-        local sandbox="$HOME/.cursor/sandbox.json"
-        mkdir -p "$HOME/.cursor"
-        [ -f "$sandbox" ] || printf '%s\n' '{"type":"workspace_readwrite","additionalReadwritePaths":[]}' > "$sandbox"
-        if require_jq_warn "$sandbox"; then
-            local updated
-            if updated="$(jq --arg path "$path" '
-                .additionalReadwritePaths = ((.additionalReadwritePaths // []) + [$path] | unique)
-                | if .type == null then .type = "workspace_readwrite" else . end
-            ' "$sandbox")"; then
-                printf '%s\n' "$updated" > "$sandbox"
-                echo "    Cursor: additionalReadwritePaths includes $path"
-            fi
-        fi
-    fi
-
-    if has_target antigravity; then
-        echo "    Antigravity: grant access to $path when prompted (or add to Permission Grants in Settings)."
-    fi
-}
-
-configure_docs_root() {
-    local config_file existing="" chosen=""
-    config_file="$(docs_config_file)"
-    if [ -f "$config_file" ]; then
-        existing="$(sed -n '1p' "$config_file" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-    fi
-
-    if [ -n "$DOCS_ROOT_ARG" ]; then
-        chosen="$(expand_docs_path "$DOCS_ROOT_ARG")"
-    elif [ -n "$existing" ]; then
-        chosen="$(expand_docs_path "$existing")"
-        echo "==> Docs folder unchanged: $chosen"
-        mkdir -p "$chosen"
-        apply_docs_permissions "$chosen"
-        return 0
-    elif [ -t 0 ]; then
-        printf 'Folder for external project docs? (leave blank to configure later): '
-        read -r chosen || true
-        if [ -z "$chosen" ]; then
-            echo "Docs folder not set. Re-run with --docs-root <path>, or the agent will ask later."
-            return 0
-        fi
-        chosen="$(expand_docs_path "$chosen")"
-    else
-        echo "==> Docs folder not set (non-interactive)."
-        echo "    Re-run: bash install-workflow-principal.sh --docs-root <path>"
-        echo "    Or set PROJECT_DOCS_ROOT for one shell. The agent will ask before writing docs."
-        return 0
-    fi
-
-    mkdir -p "$(dirname "$config_file")" "$chosen"
-    printf '%s\n' "$chosen" > "$config_file"
-    echo "==> Docs folder: $chosen"
-    apply_docs_permissions "$chosen"
-}
-
-echo ""
-configure_docs_root
 
 echo ""
 echo "==> Done! Principal Workflow Engineer toolkit installed (target: $TARGET, ${#SKILL_DIRS[@]} skills)"

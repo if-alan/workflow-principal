@@ -58,7 +58,7 @@ The size is a symptom. The cause is that the section has taken in implementation
 Start with one `{docs_dir}/PRODUCT.md` (`## Glossary`). Count [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), not packages: a monorepo with twenty packages can share one language. Move unit-specific terms into `{docs_dir}/units/<unit>/FEATURE.md` (`## Glossary`) when the same word means different things in two parts of the repo, and both meanings are right.
 
 **Why is it `{docs_dir}/PRODUCT.md` (`## Glossary`) and not `CONTEXT.md` or `GLOSSARY.md`?**
-It was `CONTEXT.md` and `GLOSSARY.md` in earlier versions. Keeping the glossary inside `{docs_dir}/PRODUCT.md` (and unit `FEATURE.md`) keeps all external project documentation in one schema outside the target code repository. If your repo still has a `GLOSSARY.md` or `CONTEXT.md`, `/setup-project` or `/project-docs` offers to migrate those terms into `{docs_dir}/PRODUCT.md` (`## Glossary`).
+It was `CONTEXT.md` and `GLOSSARY.md` in earlier versions. Keeping the glossary inside `{docs_dir}/PRODUCT.md` (and unit `FEATURE.md`) keeps all project documentation in one schema inside `{docs_dir}`. If your repo still has a `GLOSSARY.md` or `CONTEXT.md`, `/setup-project` or `/project-docs` offers to migrate those terms into `{docs_dir}/PRODUCT.md` (`## Glossary`).
 
 **Where did `/ubiquitous-language` go?**
 It was removed, and it was not deprecated. Its job moved into `domain-modeling`, which maintains the whole model continuously rather than dumping a glossary out of one conversation. Vocabulary enforcement now matters more, not less. It runs underneath grilling, triage and mapping rather than as a separate pass you have to remember.

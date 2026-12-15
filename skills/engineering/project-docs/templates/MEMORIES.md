@@ -8,8 +8,8 @@ updated-by: /project-docs
 
 > Durable facts and intentional choices that future changes must remember across sessions.
 > This file lives at `{docs_dir}/MEMORIES.md` (project) or `{docs_dir}/units/<unit>/MEMORIES.md` or `{docs_dir}/flows/<slug>/MEMORIES.md`.
-> `{docs_dir}` is the worktree for the current project branch, outside the project repo.
-> Ids (`M-NNN`) are a sequence in this file on this branch. `/project-docs --merge` renumbers a collision with another branch.
+> `{docs_dir}` is the project docs folder inside the project repo (see SKILL.md Step 0).
+> Ids (`M-NNN`) are a sequence in this file.
 > `confirmed` entries are ground truth: never re-flag them as issues.
 > `inferred` entries are agent proposals: `/project-docs` must get user approval before marking them `confirmed`.
 >

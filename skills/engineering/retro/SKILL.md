@@ -39,6 +39,6 @@ This means that the review agent should be responsible for imposing coding stand
 You have access to several files in the repo:
 
 - `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- `{docs_dir}/TECH.md` & `{docs_dir}/STRUCTURE.md`: external project rules and structural boundaries read during review, not implementation.
-- Docs: external project docs live in `{docs_dir}` (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, `MEMORIES.md`, `TECH_DEBT.md`). Look for existing docs before writing new ones.
+- `{docs_dir}/TECH.md` & `{docs_dir}/STRUCTURE.md`: project rules and structural boundaries read during review, not implementation.
+- Docs: project docs live in `{docs_dir}` (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`, `MEMORIES.md`, `TECH_DEBT.md`). Look for existing docs before writing new ones.
 - Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.

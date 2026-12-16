@@ -35,6 +35,8 @@ Look for the originating spec, in this order:
 
 Search `{docs_dir}/TECH.md` (`## Project rules`), `{docs_dir}/STRUCTURE.md` (`## Dependency rules`), and `confirmed` entries in `{docs_dir}/MEMORIES.md` (plus any relevant unit `MEMORIES.md`), alongside authoritative target-repo files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.cursor/rules/**`, `.claude/rules/**`, and legacy `CODING_STANDARDS.md` if present).
 
+Also read `{docs_dir}/TECH_DEBT.md` if it exists. A row there is a finding the user already deferred. Pass the rows (file + issue) to the Standards sub-agent in step 4 so it does not report them again.
+
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
 - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
@@ -63,7 +65,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The `TECH_DEBT.md` rows from step 3, or "none".
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Skip any finding that matches a `TECH_DEBT.md` row (same file and issue); count them instead. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
@@ -75,9 +78,26 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned, with the Standards findings numbered so step 6 can refer to them. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+### 6. Defer to TECH_DEBT.md
+
+This is what stops the review→fix→review loop: a finding the user defers is written down once and never reported again.
+
+Ask once: "Defer any Standards findings to `TECH_DEBT.md`? (list numbers / none)". Offer only Standards findings tied to a file. Spec gaps are not tech debt, so never offer them. Wait for the answer, and do not write without it.
+
+For each deferred finding:
+
+1. Run `project-docs-dir.sh --write` (same script as `--read`). If it exits 2 (no docs folder agreed), keep the rows in the report only and skip the rest.
+2. If `{docs_dir}/TECH_DEBT.md` does not exist, create it from `project-docs/templates/TECH_DEBT.md`. If the table still has the placeholder row, replace it rather than appending beside it.
+3. Skip it if a row for the same file and issue already exists.
+4. Append one row in the file's existing column layout. `Standard` is the rule file or smell name. `Priority`: `medium` for a documented-standard breach, `low` for a smell or style issue.
+
+Leave the file uncommitted and list it in the report so the user commits it with the code.
+
+On a later run, a deferred finding appears only as a count ("N known debt items skipped"). Treat a pass as a list of leads: fix or defer what it reports, then stop. Do not re-run until it comes back clean.
 
 ## Why two axes
 

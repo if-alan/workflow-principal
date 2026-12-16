@@ -196,6 +196,7 @@ Do **not** write or regenerate `{docs_dir}/STRUCTURE.md` or `{docs_dir}/TECH.md`
 - **`TECH.md`** (`co-owned`; the `<!-- BEGIN STACK -->` … `<!-- END STACK -->` block is `agent-owned`): project-rule overrides only, or `None: repo defaults apply.` Fill the Stack block from `detected_stack` and the manifests.
 - **`TECH_DEBT.md`** (`agent-owned`): if analyzer YAML has `tech_debt` items, create from template if missing and merge. Assign `TD-NNNN` ids, sorted by priority (`high`, `medium`, `low`). Do not create the file if empty.
 - **`MEMORIES.md`** (`agent-owned`): collect `inferred_memories` and propose each one (`Confirm? (yes / no / adjust)`). If a memory's scope sits inside a unit that already has `FEATURE.md` or a unit `MEMORIES.md`, write it to that unit file. Otherwise write to `{docs_dir}/MEMORIES.md`. Preserve existing `confirmed` entries. Do not create an empty file.
+- **Promotion check** (`MEMORIES.md` into `TECH.md`): for each `confirmed` memory of type `deliberate-deviation` or `preference`, count the units whose directory its `Scope` covers or whose files its `Evidence` cites. A memory that spans two or more units is a **promotion candidate**: the exception has become the pattern. Propose it, one at a time: `Promote M-NNN to a TECH.md project rule? (yes / no / adjust)`. On `yes`, show a diff that adds the rule under `## Project rules` in `TECH.md` (`co-owned`, so the contract in Step 6 applies), and removes the memory row once the rule is written. Never promote or remove without approval. Skip `business-rule`, `constraint`, and `gotcha`: they record facts, not choices, so they stay memories.
 
 ---
 
@@ -212,7 +213,7 @@ Files written:
   {created | updated | skipped}
 
 Pending confirmations:
-  {proposed memories or diffs awaiting approval}
+  {proposed memories, promotion candidates, or diffs awaiting approval}
 
 Next steps:
   - Review the written files and adjust anything machine-generated.

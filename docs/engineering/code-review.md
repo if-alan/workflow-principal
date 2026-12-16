@@ -76,7 +76,7 @@ Not without checking. Sub-agent output is a hypothesis, not evidence. One team r
 
 Each fix adds new code to review, and the judgement-call half of the Standards axis gives different results from run to run. One reader described the loop: "/code-review and /improve-code-architecture always find new stuff every time. I implement fixes, rerun these skills, and again and again." There is no convergence guarantee. Treat a pass as a list of leads. Act on the ones with a cited rule behind them, then stop. Do not run it in a loop until it comes back clean, because it never will.
 
-The skill now ends by offering to defer Standards findings to `{docs_dir}/TECH_DEBT.md`. Deferred rows are read on the next run and skipped, so the same finding is not raised twice. This narrows the loop, but it does not guarantee convergence.
+The skill now ends by offering to defer Standards findings to `{docs_dir}/TECH_DEBT.md`. Deferred rows are read on the next run and skipped, so the same finding is not raised twice. Findings covered by a `confirmed` entry in `MEMORIES.md` are skipped too, and the report names the memory ids it used. This narrows the loop, but it does not guarantee convergence.
 
 **Does it review my uncommitted work?**
 

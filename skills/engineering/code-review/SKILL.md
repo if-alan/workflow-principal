@@ -35,6 +35,8 @@ Look for the originating spec, in this order:
 
 Search `{docs_dir}/TECH.md` (`## Project rules`), `{docs_dir}/STRUCTURE.md` (`## Dependency rules`), and `confirmed` entries in `{docs_dir}/MEMORIES.md` (plus any relevant unit `MEMORIES.md`), alongside authoritative target-repo files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.cursor/rules/**`, `.claude/rules/**`, and legacy `CODING_STANDARDS.md` if present).
 
+A `confirmed` memory works both ways. It is a rule: a diff that breaks it is a finding. It is also an exception: a finding it covers (the file is in its `Scope` and the `Memory` text allows the pattern) is intentional, so it is not reported. `inferred` memories do neither. Pass the `confirmed` rows (id, scope, memory) whose `Scope` touches the diff to the Standards sub-agent in step 4.
+
 Also read `{docs_dir}/TECH_DEBT.md` if it exists. A row there is a finding the user already deferred. Pass the rows (file + issue) to the Standards sub-agent in step 4 so it does not report them again.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
@@ -65,8 +67,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The `TECH_DEBT.md` rows from step 3, or "none".
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Skip any finding that matches a `TECH_DEBT.md` row (same file and issue); count them instead. Under 400 words."
+- The `confirmed` memory rows and the `TECH_DEBT.md` rows from step 3, or "none" for each.
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. A diff that breaks a `confirmed` memory is a hard violation: cite its id. Skip any finding that a `confirmed` memory covers (file in its scope, pattern allowed by its text) or that matches a `TECH_DEBT.md` row (same file and issue). End with one line: the memory ids that covered a finding, and the count of known debt items skipped. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
@@ -97,7 +99,7 @@ For each deferred finding:
 
 Leave the file uncommitted and list it in the report so the user commits it with the code.
 
-On a later run, a deferred finding appears only as a count ("N known debt items skipped"). Treat a pass as a list of leads: fix or defer what it reports, then stop. Do not re-run until it comes back clean.
+On a later run, a deferred finding appears only in the skipped line ("N known debt items skipped"). Treat a pass as a list of leads: fix or defer what it reports, then stop. Do not re-run until it comes back clean.
 
 ## Why two axes
 

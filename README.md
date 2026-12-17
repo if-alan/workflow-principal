@@ -36,6 +36,13 @@ bash install-workflow-principal.sh
 
 It installs the 28 promoted skills (`skills/engineering/*` and `skills/productivity/*`) into Claude Code, Cursor, OpenCode, Antigravity, Codex, and Gemini.
 
+To remove them, preview first and then uninstall. Files that no longer match what the installer writes are kept and listed:
+
+```bash
+bash install-workflow-principal.sh --uninstall --dry-run
+bash install-workflow-principal.sh --uninstall
+```
+
 ### 2. Run `/setup-project`
 
 In your agent, run it once per repo. It will:

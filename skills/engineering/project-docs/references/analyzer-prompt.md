@@ -73,7 +73,7 @@ Scan each file in the unit for:
 
 Skip any gap covered by a `confirmed` memory in any file in `memories_path`.
 
-If `tech_debt_path` is set, do not repeat an open ledger row that already names the same file and issue. New gaps are still reported.
+If `tech_debt_path` is set, do not repeat a ledger row that already names the same file and issue. New gaps are still reported.
 
 If `product_path` or `feature_path` is set, a business rule in code that contradicts that file goes in `tech_debt` (`priority: medium`) when the code citation is clear, or in `open_questions` when the contradiction is inferred. Do not rewrite the documented journey so it matches the code.
 
@@ -143,8 +143,7 @@ business_flows:
       - "{question about behaviour not evidenced in code}"
 
 tech_debt:
-  - id: "TD-PENDING"
-    file: "{file:line}"
+  - file: "{file:line}"
     issue: "{description}"
     standard: "{what should replace it}"
     priority: high | medium | low

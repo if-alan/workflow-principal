@@ -24,9 +24,10 @@
 #
 #   unnamed     No folder is configured and docs/ does not exist. Ask the user
 #               whether to use docs/. If not, ask for another folder.
-#   name-taken  No folder is configured and docs/ exists but was not written by
-#               project-docs. Ask whether to use another name or adopt docs/.
-#   configured  Folder is known. Read or write inside docs_dir.
+#   name-taken  No folder is configured and docs/ exists but has no project-docs
+#               marker (see has_marker). Ask whether to use another name or adopt docs/.
+#   configured  Folder is known: from git config, or docs/ has a project-docs
+#               marker. Read or write inside docs_dir.
 #
 # Exit codes: 0 ok, 1 usage or git error, 2 --write before a folder was agreed.
 
@@ -94,12 +95,19 @@ emit() {
     printf '%s=%s\n' "$1" "$2"
 }
 
-# A folder is "ours" when any .md file in it carries an updated-by line naming
-# /project-docs in its frontmatter. Unit files (units/<x>/FEATURE.md) count too.
+# A folder is "ours" when either marker is found anywhere in it (unit files such
+# as units/<x>/FEATURE.md count too):
+#   - any .md file has an updated-by line naming /project-docs, or
+#   - a standard docs file (PRODUCT, STRUCTURE, TECH, MEMORIES, TECH_DEBT,
+#     FEATURE) has ownership: agent-owned, co-owned, or human-owned.
+# Other commands often rewrite updated-by later; the ownership line stays.
+# Both checks ignore find's exit status, so pipefail cannot hide a match.
 has_marker() {
     local dir="$1"
     [ -d "$dir" ] || return 1
-    find "$dir" -name .git -prune -o -type f -name '*.md' -exec grep -l -m1 '^updated-by: .*project-docs' {} + 2>/dev/null | head -n 1 | grep -q .
+    [ -n "$(find "$dir" -name .git -prune -o -type f -name '*.md' -exec grep -l -m1 '^updated-by: .*project-docs' {} + 2>/dev/null)" ] && return 0
+    [ -n "$(find "$dir" -name .git -prune -o -type f \( -name PRODUCT.md -o -name STRUCTURE.md -o -name TECH.md -o -name MEMORIES.md -o -name TECH_DEBT.md -o -name FEATURE.md \) \
+        -exec grep -l -E '^ownership: *(agent|co|human)-owned[[:space:]]*(#.*)?$' {} + 2>/dev/null)" ]
 }
 
 # Accepts a relative path (inside the repo) or an absolute / ~ path (anywhere).

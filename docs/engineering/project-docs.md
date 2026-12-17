@@ -22,7 +22,7 @@ It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`)
 | `STRUCTURE.md` | `co-owned` | Layout style, module boundaries, dependency rules, data flow |
 | `TECH.md` | `co-owned` (`Stack` `agent-owned`) | Project rules and installed stack inventory |
 | `MEMORIES.md` | `agent-owned` | Confirmed decisions (`M-NNN`) and deliberate deviations |
-| `TECH_DEBT.md` | `agent-owned` | Project-wide active and resolved debt ledger (`TD-NNNN`) |
+| `TECH_DEBT.md` | `agent-owned` | Project-wide ledger of outstanding debt; fixed rows are deleted |
 | `units/<unit>/FEATURE.md` | `co-owned` | Unit-scoped domain, `## Glossary`, flows, and shape |
 
 ## Common questions

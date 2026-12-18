@@ -30,6 +30,9 @@ It writes three required project files (`PRODUCT.md`, `STRUCTURE.md`, `TECH.md`)
 **Where do the domain glossary and architectural decisions go?**
 Domain terms live in `## Glossary` inside `{docs_dir}/PRODUCT.md` (or `{docs_dir}/units/<unit>/FEATURE.md` for multi-context repos). Hard-to-reverse decisions live as `confirmed` `M-NNN` rows in `{docs_dir}/MEMORIES.md`.
 
+**What happens to memories that no longer apply?**
+On each run, the skill flags a row whose `Scope` matches no file, or whose cited `Evidence` files are all gone. It asks about one row at a time and removes it only on your yes. A rule that changed while its files stayed in place is not detected, so edit that row yourself.
+
 **Can I change the folder later?**
 Yes. Run `project-docs-dir.sh --set-dir <new-folder>` and move the files yourself. The old folder is left as it is.
 

@@ -196,7 +196,27 @@ Do **not** write or regenerate `{docs_dir}/STRUCTURE.md` or `{docs_dir}/TECH.md`
 - **`TECH.md`** (`co-owned`; the `<!-- BEGIN STACK -->` … `<!-- END STACK -->` block is `agent-owned`): project-rule overrides only, or `None: repo defaults apply.` Fill the Stack block from `detected_stack` and the manifests.
 - **`TECH_DEBT.md`** (`agent-owned`): if analyzer YAML has `tech_debt` items, create from template if missing and merge, skipping any item whose file and issue already have a row. Sort new rows by priority (`high`, `medium`, `low`). Do not create the file if empty.
 - **`MEMORIES.md`** (`agent-owned`): collect `inferred_memories` and propose each one (`Confirm? (yes / no / adjust)`). If a memory's scope sits inside a unit that already has `FEATURE.md` or a unit `MEMORIES.md`, write it to that unit file. Otherwise write to `{docs_dir}/MEMORIES.md`. Preserve existing `confirmed` entries. Do not create an empty file.
-- **Promotion check** (`MEMORIES.md` into `TECH.md`): for each `confirmed` memory of type `deliberate-deviation` or `preference`, count the units whose directory its `Scope` covers or whose files its `Evidence` cites. A memory that spans two or more units is a **promotion candidate**: the exception has become the pattern. Propose it, one at a time: `Promote M-NNN to a TECH.md project rule? (yes / no / adjust)`. On `yes`, show a diff that adds the rule under `## Project rules` in `TECH.md` (`co-owned`, so the contract in Step 6 applies), and removes the memory row once the rule is written. Never promote or remove without approval. Skip `business-rule`, `constraint`, and `gotcha`: they record facts, not choices, so they stay memories.
+- **Staleness check**: run 6c.
+- **Promotion check** (`MEMORIES.md` into `TECH.md`, after 6c): for each `confirmed` memory of type `deliberate-deviation` or `preference`, count the units whose directory its `Scope` covers or whose files its `Evidence` cites. A memory that spans two or more units is a **promotion candidate**: the exception has become the pattern. Propose it, one at a time: `Promote M-NNN to a TECH.md project rule? (yes / no / adjust)`. On `yes`, show a diff that adds the rule under `## Project rules` in `TECH.md` (`co-owned`, so the contract in Step 6 applies), and removes the memory row once the rule is written. Never promote or remove without approval. Skip `business-rule`, `constraint`, and `gotcha`: they record facts, not choices, so they stay memories.
+
+### 6c: Staleness check (both modes)
+
+Check the rows that already existed in `MEMORIES.md`, `confirmed` and `inferred` alike. A full run checks the project file and every unit file. A scoped run checks the unit file, plus project rows whose `Scope` or `Evidence` reaches into the unit.
+
+A row is a **stale candidate** when either is true, judged against the project root:
+
+- its `Scope` is a path or glob that matches no file;
+- its `Evidence` cites files and none of them exists.
+
+A row with no path in either cell cannot be checked: keep it.
+
+Propose each candidate on its own, showing the row and the missing path: `Remove stale M-NNN? (yes / no / adjust)`.
+
+- `yes`: remove that row only.
+- `no`: keep the row unchanged.
+- `adjust`: update its `Scope`, `Evidence`, or text, for example after a file moved.
+
+One answer covers one row. Without an answer, keep the row and list it under pending confirmations.
 
 ---
 
@@ -213,7 +233,7 @@ Files written:
   {created | updated | skipped}
 
 Pending confirmations:
-  {proposed memories, promotion candidates, or diffs awaiting approval}
+  {proposed memories, stale candidates, promotion candidates, or diffs awaiting approval}
 
 Next steps:
   - Review the written files and adjust anything machine-generated.
@@ -242,6 +262,7 @@ Leave the changes **uncommitted** unless the user asks for a commit. A folder in
 - Never write before the docs folder is `configured`. Never create the folder without the user's answer in Step 0.
 - Never overwrite `human-owned` or `co-owned` files without showing a diff and getting approval.
 - Never mark an inferred memory as `confirmed` without user approval.
+- Never remove a memory row without approval for that row.
 - Never fabricate business rules, file paths, or `file:line` citations. Use `[inferred]` or add to open questions.
 - Never author an empty `MEMORIES.md` or `TECH_DEBT.md`.
 - Never run `git commit`, `git push`, or `git fetch` for the docs. The user commits with the project.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install the Principal Workflow Engineer toolkit (workflow-principal) for
-# Claude Code, Cursor, OpenCode, Antigravity, Codex, Gemini CLI, and Claude Desktop upload zips.
-# Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--uninstall [--dry-run]]
+# Claude Code, Cursor, OpenCode, Antigravity, Codex, Gemini CLI, Gemini.app upload zips, and Claude Desktop upload zips.
+# Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|gemini-app|all] [--uninstall [--dry-run]]
 # Idempotent: safe to run multiple times.
 
 set -e
@@ -21,11 +21,11 @@ while [ $# -gt 0 ]; do
         --uninstall) UNINSTALL=true ;;
         --dry-run) DRY_RUN=true ;;
         -h|--help)
-            echo "Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all] [--uninstall [--dry-run]]"
+            echo "Usage: bash install-workflow-principal.sh [--target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|gemini-app|all] [--uninstall [--dry-run]]"
             exit 0
             ;;
         *)
-            echo "Unknown option: $1 (use --target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all)" >&2
+            echo "Unknown option: $1 (use --target claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|gemini-app|all)" >&2
             exit 1
             ;;
     esac
@@ -42,8 +42,8 @@ validate_target() {
     IFS=',' read -ra _targets <<< "$TARGET"
     for item in "${_targets[@]}"; do
         case "$item" in
-            claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all) ;;
-            *) echo "Invalid --target '$TARGET' (use claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|all)" >&2; exit 1 ;;
+            claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|gemini-app|all) ;;
+            *) echo "Invalid --target '$TARGET' (use claude|claude-desktop|cursor|opencode|antigravity|codex|gemini|gemini-app|all)" >&2; exit 1 ;;
         esac
     done
 }
@@ -66,6 +66,62 @@ UNINSTALL_NAME="workflow-principal"
 UNINSTALL_AGENTS_USERS=".claude/skills .cursor/skills .config/opencode/skill .codex/prompts"
 # "shared config|script its hook runs"
 UNINSTALL_HOOKS=()
+
+# T3 Code runs Antigravity with its own profile, which reads plugins only from <profile>/config/plugins.
+# Identical in every installer that writes Antigravity plugins.
+T3_AGY_PROFILES="$HOME/.t3/userdata/providers/antigravity"
+T3_AGY_PLUGINS_SRC="$HOME/.gemini/config/plugins"
+
+# Link each existing T3 Code profile's config/plugins to the shared plugin folder.
+# Only profiles that already have a config folder are touched. A real folder is never replaced.
+link_t3_antigravity_plugins() {
+    local profile config plugins
+    [ -d "$T3_AGY_PROFILES" ] || return 0
+    for profile in "$T3_AGY_PROFILES"/*/; do
+        config="${profile%/}/config"
+        [ -d "$config" ] || continue
+        plugins="$config/plugins"
+        if [ -L "$plugins" ] && [ "$(readlink "$plugins")" = "$T3_AGY_PLUGINS_SRC" ]; then
+            echo "    T3 Code profile already linked: $plugins"
+        elif [ -e "$plugins" ] || [ -L "$plugins" ]; then
+            echo "    WARNING: $plugins exists and does not link to $T3_AGY_PLUGINS_SRC. Left unchanged."
+        else
+            ln -s "$T3_AGY_PLUGINS_SRC" "$plugins"
+            echo "    Linked T3 Code profile plugins: $plugins → $T3_AGY_PLUGINS_SRC"
+        fi
+    done
+}
+
+# True while any plugin file is left in the shared folder. plugin.json manifests do not count:
+# the uninstall removes a manifest once its own plugin folder is empty.
+t3_plugins_in_use() {
+    local entry
+    while IFS= read -r entry; do
+        if ! uninstall_gone "$entry"; then return 0; fi
+    done < <(find "$T3_AGY_PLUGINS_SRC" ! -type d ! -name .DS_Store ! -name plugin.json 2>/dev/null)
+    return 1
+}
+
+# Uninstall pass only. Removes a T3 link that points at the shared folder, unless another
+# installed component still has plugin files there.
+unlink_t3_antigravity_plugins() {
+    local profile plugins
+    [ -d "$T3_AGY_PROFILES" ] || return 0
+    for profile in "$T3_AGY_PROFILES"/*/; do
+        plugins="${profile%/}/config/plugins"
+        if [ ! -L "$plugins" ] || [ "$(readlink "$plugins")" != "$T3_AGY_PLUGINS_SRC" ]; then continue; fi
+        if uninstall_gone "$plugins"; then continue; fi
+        if t3_plugins_in_use; then
+            uninstall_keep "$plugins" "other ai-kit plugins still use the shared plugin folder"
+        else
+            uninstall_remove "$plugins"
+        fi
+    done
+}
+
+uninstall_extra() {
+    if has_target antigravity; then unlink_t3_antigravity_plugins; fi
+}
 
 # >>> uninstall helpers >>>
 # Identical in every installer on purpose: each folder stays self-contained.
@@ -325,6 +381,7 @@ ANTIGRAVITY_PLUGIN_DIR="$HOME/.gemini/config/plugins/workflow-principal"
 ANTIGRAVITY_SKILLS_DIR="$ANTIGRAVITY_PLUGIN_DIR/skills"
 CODEX_PROMPTS_DIR="$HOME/.codex/prompts"
 GEMINI_COMMANDS_DIR="$HOME/.gemini/commands"
+GEMINI_APP_UPLOADS_DIR="$HOME/.gemini/gemini-app-uploads"
 
 require_jq_warn() {
     if ! command -v jq >/dev/null 2>&1; then
@@ -336,14 +393,18 @@ require_jq_warn() {
     return 0
 }
 
+# Idempotently symlink source → target. $3 = indent for output.
+# (Identical in every installer on purpose — each folder stays self-contained.)
 ensure_symlink() {
     local source="$1"
     local target="$2"
     local pad="${3:-}"
     local parent
     parent="$(dirname "$target")"
+
     mkdir -p "$parent"
 
+    # Already the correct symlink — skip.
     if [ -L "$target" ]; then
         local current
         current="$(readlink "$target")"
@@ -355,7 +416,7 @@ ensure_symlink() {
         rm "$target"
     elif [ -e "$target" ]; then
         local backup="${target}.bak-${STAMP}"
-        echo "${pad}Backing up existing file/dir -> $backup"
+        echo "${pad}Backing up existing file/dir → $backup"
         mv "$target" "$backup"
     fi
 
@@ -400,6 +461,26 @@ write_claude_desktop_skill_zip() {
         fi
         rm -rf "$extracted"
     fi
+    mv "$tmp" "$dest"
+    echo "      Upload zip → $dest"
+}
+
+write_gemini_app_upload_zip() {
+    local name="$1"
+    local source_dir="$2"
+    local dest="$GEMINI_APP_UPLOADS_DIR/$name.zip"
+    local tmp
+    if ! command -v zip >/dev/null 2>&1; then
+        echo "      WARNING: zip is missing. Upload this folder instead: $source_dir"
+        return 0
+    fi
+    mkdir -p "$GEMINI_APP_UPLOADS_DIR"
+    tmp="${dest}.tmp-${STAMP}"
+    rm -f "$tmp"
+    (
+        cd "$source_dir" || exit 1
+        zip -qr -X "$tmp" . -x '*.DS_Store' -x '__MACOSX/*'
+    )
     mv "$tmp" "$dest"
     echo "      Upload zip → $dest"
 }
@@ -530,6 +611,8 @@ cleanup_stale_links
 
 if has_target antigravity; then
     ensure_plugin_manifest
+    echo "==> [antigravity] Linking T3 Code profiles to the plugin folder..."
+    link_t3_antigravity_plugins
 fi
 
 echo "==> Installing ${#SKILL_DIRS[@]} workflow-principal skills (target: $TARGET)"
@@ -557,12 +640,18 @@ for src in "${SKILL_DIRS[@]}"; do
     if has_target gemini; then
         install_gemini_command "$name" "$src"
     fi
+    if has_target gemini-app; then
+        write_gemini_app_upload_zip "$name" "$src"
+    fi
     if has_target claude-desktop; then
         echo "    → $CLAUDE_DESKTOP_UPLOADS_DIR/$name.zip"
         write_claude_desktop_skill_zip "$name" "$src"
     fi
 done
 
+if has_target gemini-app; then
+    echo "Gemini.app: upload each zip in ~/.gemini/gemini-app-uploads/ via Customize → Skills → Create → Upload."
+fi
 if has_target claude-desktop; then
     echo "Claude Desktop does not load files on disk."
     echo "Upload each zip in ~/.claude-desktop-uploads/ via Customize → Skills → Add → Upload skill."
